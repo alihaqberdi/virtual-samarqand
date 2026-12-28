@@ -8,13 +8,19 @@ const CHET = 8;                           // maket chetidan shuncha ichkarida ko
 // qoshimcha (ixtiyoriy): { doiralar: [[x, y, tana radiusi, toj markazi balandligi, toj radiusi, toj yarim bo'yi], ...] daraxtlar;
 //   tojShakli(t): toj sirtining t dan pastdagi eng katta gorizontal radiusi (birlik tojda, t = -1..1); balandlik: mashina tomi (m);
 //   poligonlar: [[[x, y], ...], ...] burilish taxtachalari;
+//   joylar: [{ nom, holat }, ...] yangi joylar (samarqand/js/kocha/joy.js): shaklini almashtirgan joyning eski izi to'siq bo'lmaydi;
 //   jonli: [[x, y, r], ...] ko'rinib-yo'qoladigan doiralar (nazorat darvozasining ustunlari): ro'yxatni egasi o'zgartirib turadi }
 // Nimaga tegilgani out.nima da qaytadi: 'bino' (bino, yodgorlik, havza qirg'og'i, maket cheti), 'taxta', 'daraxt', 'ustun' yoki qo'shilgan to'siqning nomi ('mashina').
 export function toqnashuvQur(city, sites, qoshimcha = {}) {
   const poly = [], polyNima = [], polyUst = [], BALAND = 1e6;      // polyUst: iz ustining balandligi (sahna metri), har nuqtasida; null: baland devor. Faqat kamera uchun (nur): to'qnashuv balandlikka qaramaydi
   const son = { bino: 0, yodgorlik: 0, taxta: 0, havza: 0 };
+  // Eski yodgorlikning izi (polyEski: joylar ro'yxatidagi tartib raqami + 1) yangi shakl ko'ringan kadrgacha turadi, keyin o'chadi: aks holda yangi hovlida ko'rinmas devor qolardi.
+  // Yangi joy o'chiq yoki xato bergan bo'lsa, ekranda eskisi turibdi: izi ham qoladi.
+  const joylar = qoshimcha.joylar || [], polyEski = []; let eskiNom = 0;
+  const eskiIz = (nom, fn) => { eskiNom = joylar.findIndex(j => j.nom === nom) + 1; fn(); eskiNom = 0; };
   const qosh = (pts, tur) => {
     if (pts.length < 3) return;
+    polyEski.push(eskiNom);
     const tes = signedArea(pts) < 0, ust = pts.ust === undefined ? null : Array.isArray(pts.ust) ? pts.ust.slice() : pts.map(() => pts.ust); if (tes && ust) ust.reverse();
     poly.push(tes ? pts.slice().reverse() : pts); polyUst.push(ust);   // hammasi soat miliga teskari: tashqi normal bir xil hisoblanadi
     polyNima.push(tur === 'taxta' || tur === 'havza' || tur === 'devor' ? tur : 'bino');
@@ -48,15 +54,15 @@ export function toqnashuvQur(city, sites, qoshimcha = {}) {
     for (const sx of [-1, 1]) { doira(f, sx * (pw / 2 - 0.2), hd + 1.5, 1.05); for (const sz of [-1, 1]) doira(f, sx * (hw - mr * 0.75), sz * (hd - mr * 0.75), mr * 1.25); }
   }
   doira(F.chorsu, 0, 0, 14.6, 12);
-  {
+  eskiIz('guramir', () => {
     // Go'ri Amir: maqbara, ikki galereya, hovli devorlari va darvozaxona (ravog'i bilan)
     const f = F.guramir, c = C.guramir, zS = c.z - c.d / 2, zN = c.z + c.d / 2, mz = zS - 11.5, mx = c.x - 0.5;
     doira(f, mx, mz, 11.9, 12);
     tort(f, mx + 13.5, mz + 1, 9, 19); tort(f, mx - 13, mz + 1, 7, 14);
     ravoqli(f, c.x, c.w / 2 + 1.8, zS - 1.8, zN + 1.8, 6.25, zN + 3.6, 3.5, zN + 3.6 - 4.6 + 0.12);
-  }
-  tort(F.rukhobod, 0, 0, F.rukhobod.W, F.rukhobod.D);
-  tort(F.aksaray, 0, 0, F.aksaray.W, F.aksaray.D);
+  });
+  eskiIz('ruhobod', () => tort(F.rukhobod, 0, 0, F.rukhobod.W, F.rukhobod.D));
+  eskiIz('oqsaroy', () => tort(F.aksaray, 0, 0, F.aksaray.W, F.aksaray.D));
   {
     const f = F.bibikhanym, hw = f.W / 2, hd = f.D / 2;       // Bibixonim: devor bilan o'ralgan hovli butunligicha, darvozaxona ravog'i ochiq
     ravoqli(f, 0, hw, -hd, hd - 1.2, 18, hd - 1, 9, hd - 1 - 9 + 0.12);
@@ -68,7 +74,7 @@ export function toqnashuvQur(city, sites, qoshimcha = {}) {
   // Siyob bozori darvozasi: ravoqlar ochiq, faqat ustunlari to'siq
   for (const [x0, x1] of [[-15, -12.4], [-6.8, -3.8], [3.8, 6.8], [12.4, 15]]) tort(F.siabGate, (x0 + x1) / 2, 0, x1 - x0, 3.2);
   // Amir Temur haykali poydevori
-  doira(makeFrame(-926, -492, 0, 1, 1, 1), 0, 0, 6.5, 12);
+  eskiIz('bulvar', () => doira(makeFrame(-926, -492, 0, 1, 1, 1), 0, 0, 6.5, 12));
   // Shohi Zinda: maqbaralar (qutilar) va alohida turgan gumbaz asoslari, kirish peshtoqining ikki ustuni
   for (const b of city.buildings) {
     if (!pointInRing(b.cx, b.cy, sites.szPoly)) continue;
@@ -112,6 +118,10 @@ export function toqnashuvQur(city, sites, qoshimcha = {}) {
   const bosh = new Int32Array(nx * ny + 1);
   const eTur = new Uint8Array(nE), ustA = new Float32Array(nE).fill(BALAND), ustB = new Float32Array(nE).fill(BALAND);          // qirra kimniki: 0 bino yoki yodgorlik, 1 burilish taxtachasi, 2 havza qirg'og'i; ikki uchida ustining balandligi
   { let e = 0; for (let q = 0; q < poly.length; q++) { const p = poly[q], tx = polyNima[q] === 'taxta' ? 1 : polyNima[q] === 'havza' ? 2 : polyNima[q] === 'devor' ? 3 : 0; for (let i = 0; i < p.length; i++, e++) { const a = p[i], b = p[(i + 1) % p.length]; ax[e] = a[0]; ay[e] = a[1]; bx[e] = b[0]; by[e] = b[1]; eTur[e] = tx; if (polyUst[q]) { ustA[e] = polyUst[q][i]; ustB[e] = polyUst[q][(i + 1) % p.length]; } } } }
+  const eEski = new Uint8Array(nE), yopiq = new Uint8Array(joylar.length + 1);      // qirra qaysi joyning eski izi (0: hech qaysisi); yopiq: shu joy yangilandi, eski izi hisobga olinmaydi
+  { let e = 0; for (let q = 0; q < poly.length; q++) for (let i = 0; i < poly[q].length; i++) eEski[e++] = polyEski[q]; }
+  const joyQara = () => { for (let i = 0; i < joylar.length; i++) yopiq[i + 1] = joylar[i].holat === 'tayyor' ? 1 : 0; };
+  joyQara();
   const kataklar = (e, fn) => {
     const x0 = kx(Math.min(ax[e], bx[e])), x1 = kx(Math.max(ax[e], bx[e])), y0 = ky(Math.min(ay[e], by[e])), y1 = ky(Math.max(ay[e], by[e]));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) fn(y * nx + x);
@@ -278,6 +288,7 @@ export function toqnashuvQur(city, sites, qoshimcha = {}) {
     turt, tegishOrtasi,
     // Siljiyotganlarning bitta fizika qadami. Ishqalanish har g'ildirakda o'sha joyning tezligiga qarshi: siljish va aylanish birga so'nadi.
     qadam(dt) {
+      joyQara();
       if (!TG.surilsin) return;
       for (const t of TQ) {
         if (turibdi(t)) continue;
@@ -343,7 +354,7 @@ export function toqnashuvQur(city, sites, qoshimcha = {}) {
       const c = cy * nx + cx;
       for (let k = bosh[c]; k < bosh[c + 1]; k++) {
         const e = royxat[k], px = ax[e], py = ay[e], dx = bx[e] - px, dy = by[e] - py, l2 = dx * dx + dy * dy;
-        if (l2 < 1e-10) continue;
+        if (l2 < 1e-10 || yopiq[eEski[e]]) continue;
         const t = ((x - px) * dx + (y - py) * dy) / l2;
         if (t > 0 && t < 1) {
           // qirraning ichki qismi: tashqi normal bo'yicha ishorali masofa (markaz sal ichkariga o'tgan bo'lsa ham tashqariga itaradi)
@@ -386,7 +397,7 @@ export function toqnashuvQur(city, sites, qoshimcha = {}) {
       const c = cy * nx + cx;
       for (let k = bosh[c]; k < bosh[c + 1]; k++) {
         const e = royxat[k];
-        if (eTur[e] === 2) continue;
+        if (eTur[e] === 2 || yopiq[eEski[e]]) continue;
         const sx = bx[e] - ax[e], sy = by[e] - ay[e], den = rx * sy - ry * sx;
         if (den > -1e-9 && den < 1e-9) continue;
         const t = ((ax[e] - x0) * sy - (ay[e] - y0) * sx) / den, u = ((ax[e] - x0) * ry - (ay[e] - y0) * rx) / den;
@@ -402,7 +413,7 @@ export function toqnashuvQur(city, sites, qoshimcha = {}) {
   function ichidami(x, y) {
     if (x < BOUNDS.minX || x > BOUNDS.maxX || y < BOUNDS.minY || y > BOUNDS.maxY) return false;
     tamgaN++;
-    let n = 0;
+    let n = 0, m = 0;                                                      // m: eski izlar alohida sanaladi, ular yangi joyning izi bilan ustma-ust tushadi
     const cy = ky(y);
     for (let cx = kx(x); cx < nx; cx++) {
       const c = cy * nx + cx;
@@ -411,15 +422,18 @@ export function toqnashuvQur(city, sites, qoshimcha = {}) {
         if (tamga[e] === tamgaN) continue;
         tamga[e] = tamgaN;
         const y0 = ay[e], y1 = by[e];
-        if ((y0 > y) !== (y1 > y) && ax[e] + (y - y0) / (y1 - y0) * (bx[e] - ax[e]) > x) n++;
+        if ((y0 > y) !== (y1 > y) && ax[e] + (y - y0) / (y1 - y0) * (bx[e] - ax[e]) > x) { if (!eEski[e]) n++; else if (!yopiq[eEski[e]]) m++; }
       }
     }
-    return (n & 1) === 1;
+    return ((n | m) & 1) === 1;
   }
 
   Object.assign(son, { poligon: poly.length, qirra: nE, daraxt: nD, yolBolagi: nY, tosiq: 0 });
   return {
     doiraTek, qutiTek, nur, ichidami, yolda, qoplama, chegara, son, poligonlar: poly, doiralar: DL, jonli, tosiq, balandlikQoy,
+    // eski yodgorliklarning izi: [{ nom, poligon, yopiq }], faqat yangi joyi yoqilganlari
+    eskiIzlar() { joyQara(); return joylar.map((j, i) => ({ nom: j.nom, holat: j.holat, poligon: polyEski.filter(q => q === i + 1).length, yopiq: !!yopiq[i + 1] })).filter(q => q.poligon); },
+    eskimi(p) { const i = poly.indexOf(p); return i >= 0 && polyEski[i] ? joylar[polyEski[i] - 1].nom : ''; },
     // i-daraxtning hozirgi to'siq radiusi (sinov va o'lchov uchun)
     daraxtRadiusi(i) { return dR[i]; },
   };

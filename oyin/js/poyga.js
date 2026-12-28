@@ -212,7 +212,9 @@ export function poygaQur(yolak, scene, Y, B, shahar = {}) {
     const u = document.createElement('style'); u.id = 'poyga-uslub'; u.textContent = `#vaqt-blok { gap: ${PANEL.oraliq}px; } #nazorat { --k: ${PANEL.katta}; }
       #jarima { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); padding: 3px 12px 5px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); font-size: 27px; font-weight: 700; white-space: nowrap; color: ${B.farqRang[1]}; }
       #jarima:empty { display: none; } #vaqt-blok.jarima #farq { display: none; } #vaqt-blok.jarima #aylanish-vaqti { color: ${B.farqRang[1]}; }
-      @media (max-width: 1180px) { body:has(#vaqt-blok.jarima) #radio .kuy { max-width: 0; opacity: 0; margin-left: -8px; transition: none; } }`;      /* tor oynada jarima yozuvi radio nomining joyiga chiqadi: nomi shu 1,4 soniyada yig'iladi */ document.head.append(u);
+      @media (max-width: 1180px) { body:has(#vaqt-blok.jarima) #radio .kuy { max-width: 0; opacity: 0; margin-left: -8px; transition: none; } }
+      @media (max-width: 1000px) { #jarima { padding: 3px 9px 5px; font-size: 21px; } }
+      @media (max-width: 700px) { #jarima { right: auto; left: 18px; top: auto; bottom: 9px; transform: none; padding: 0; border: 0; background: none; font-size: 17px; } }`;      /* telefon enida panelning chapida joy yo'q, yozuv K va T tugmalarini yopardi: panelning ichida, soat tagidagi bo'sh joyda turadi */      /* tor oynada jarima yozuvi radio nomining joyiga chiqadi: nomi shu 1,4 soniyada yig'iladi */ document.head.append(u);
   }
 
   // ---------- urilish jarimasi ----------

@@ -25,7 +25,7 @@ export const KABINA = {
 KABINA.mashina.nexia2 = KABINA.mashina.quti = KABINA.mashina.nexia1;
 
 const USLUB = `
-#korinish-belgi { position: fixed; right: 122px; top: 16px; display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); color: var(--ink); font: inherit; cursor: pointer; opacity: 0.8; transition: opacity 0.4s; }
+#korinish-belgi { position: fixed; right: 122px; top: 16px; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; gap: 8px; margin: 0; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); color: var(--ink); font: inherit; cursor: pointer; opacity: 0.8; transition: opacity 0.4s; }
 #korinish-belgi kbd { min-width: 0; height: 26px; font-size: 13px; }
 #korinish-belgi svg { width: 24px; height: 18px; }
 #korinish-belgi.yoq { opacity: 0; pointer-events: none; }`;

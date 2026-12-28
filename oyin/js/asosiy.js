@@ -88,7 +88,7 @@ async function boshla() {
   // Daraxt toji faqat mashina tomidan pastga tushgan joyida to'siq: tom balandligi = mashina bo'yi + yo'l qoplamasi (0,14 m) + 3 sm zaxira.
   const tomga = S => DARAXT.tojTosiq ? S.balandlik + 0.17 : 0;           // daraxt toji shu balandlikdan pastda to'siq; 0: faqat tana
   await nafasKerak();
-  const T = toqnashuvQur(shahar.city, shahar.sites, { doiralar: shahar.daraxtlar, tojShakli: shahar.tojShakli, balandlik: tomga(S0), poligonlar: poyga.toSiq.taxtalar, jonli: poyga.toSiq.jonli, turgan: TURGAN, devorlar: KOCHA && KOCHA.devorPoligon(shahar.kocha) });
+  const T = toqnashuvQur(shahar.city, shahar.sites, { doiralar: shahar.daraxtlar, tojShakli: shahar.tojShakli, balandlik: tomga(S0), poligonlar: poyga.toSiq.taxtalar, jonli: poyga.toSiq.jonli, turgan: TURGAN, devorlar: KOCHA && KOCHA.devorPoligon(shahar.kocha), joylar: shahar.kocha && shahar.kocha.son && shahar.kocha.son.joylar });
   if (shahar.kocha) { T.qoplama = shahar.kocha.qoplama; T.yolda = shahar.kocha.yolda; T.yuza = shahar.kocha.yuza; }      // yangi ko'cha ko'rinishi: yer balandligi va yuzasi chizilganidan
   if (RQ) RQ.ula(T);
   await nafasKerak();
@@ -410,7 +410,7 @@ async function boshla() {
   });
 
   // «Manbalar» oynasi (samarqand/js/relyef/manba.js yasaydi): mustaqil o'yin ekani
-  { const m = $('manbalar'); if (m && !m.textContent.includes('Mustaqil')) { const b = document.createElement('b'), p = document.createElement('p'); b.textContent = 'Mashinalar'; p.textContent = MUSTAQIL; m.append(b, p); } }
+  { const m = $('manbalar'); if (m && !m.textContent.includes('Mustaqil')) { const b = document.createElement('b'), p = document.createElement('p'); b.textContent = 'Mashinalar'; p.textContent = MUSTAQIL; m.append(b, p); } if (m && shahar.kocha && shahar.kocha.son.daraxtManba) { const b = document.createElement('b'), p = document.createElement('p'); b.textContent = 'Daraxtlar'; p.textContent = "Daraxtlarning joyi va bo'yi: Meta va World Resources Institute, CHMv2 (CC BY 4.0)"; m.append(b, p); } }
 
   // ---------- birinchi kadr ----------
   boshidan();
