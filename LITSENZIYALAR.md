@@ -6,12 +6,13 @@
 |---|---|---|
 | Kod · Code | `.js`, `.html`, `.py`, `.yml` | [AGPL-3.0-or-later](LICENSE) |
 | Mashina modellari · Car models | `oyin/mashinalar/` | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| Naqsh va rasmlar · Textures and pictures | `samarqand/js/registon/rasm/`, `hujjat/rasm/`, `oyin/ikonka.svg` | CC BY-SA 4.0 |
+| Naqsh va rasmlar · Textures and pictures | `samarqand/js/registon/rasm/`, `samarqand/js/joylar/*/rasm/`, `samarqand/js/kocha/rasm-yol-*`, `hujjat/rasm/`, `oyin/ikonka.svg` | CC BY-SA 4.0 |
 | Kuylar · Music | `oyin/kuylar/` | CC BY-SA 4.0 |
 | Hujjatlar · Documents | `.md` | CC BY-SA 4.0 |
 | Three.js r160 | `kutubxona/three/` | [MIT](kutubxona/three/LICENSE), © three.js authors |
 | Xarita ma'lumoti · Map data | `samarqand/city.json`, `samarqand/js/relyef/yol-holati.json`, `samarqand/js/kocha/kulolon.json` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © [OpenStreetMap](https://www.openstreetmap.org/copyright) |
 | Yer balandligi · Elevation | `samarqand/js/relyef/relyef2.bin` | Copernicus WorldDEM-30, [MANBALAR.md](MANBALAR.md) |
+| Daraxtlar · Trees | `samarqand/js/kocha/daraxtlar.bin` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © Meta, World Resources Institute, [MANBALAR.md](MANBALAR.md) |
 
 ## Oddiy so'z bilan
 
