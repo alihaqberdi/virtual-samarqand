@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Virtual Samarqand</title>
+<meta name="description" content="Samarqandning brauzerdagi 3D nusxasi: Registon va haqiqiy ko'chalar. Mashinada kezasiz.">
+<link rel="icon" href="ikonka.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #f4f0e6; --muted: rgba(244, 240, 230, 0.72); --glass: rgba(9, 17, 38, 0.6); --line: rgba(255, 255, 255, 0.16);
+    --turq: #4fd0d6; --gold: #e8c06e; --navy: #0a1226;
+    --ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #05080f; color: var(--ink); font: 15px/1.3 var(--ui); -webkit-font-smoothing: antialiased; }
+  #sahna { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  /* Rasm o'lchami majburlab berilganda (sinov) tasvir cho'zilmaydi: nisbati saqlanib, oynaga sig'diriladi */
+  #sahna.majburiy { object-fit: contain; }
+
+  .soya { text-shadow: 0 1px 10px rgba(4, 8, 20, 0.85), 0 0 2px rgba(4, 8, 20, 0.7); }
+  #vaqt-blok { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: baseline; gap: 16px; padding: 8px 18px 10px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); font-variant-numeric: tabular-nums; pointer-events: none; }
+  #aylanish-vaqti { font-size: 34px; font-weight: 700; letter-spacing: 0.01em; min-width: 5.2ch; text-align: right; }
+  /* Darvozadan o'tilganda hisoblagich (marrada soat) bir marta kattalashib tinadi. Davomi: sozlama.js, BELGI.hisobSoniya */
+  @keyframes otdi { 0% { transform: scale(1); } 28% { transform: scale(var(--k, 1.9)); } 62% { transform: scale(0.93); } 100% { transform: scale(1); } }
+  #aylanish-vaqti.yangi { --k: 1.25; color: var(--gold); animation: otdi var(--otdi, 0.6s) cubic-bezier(0.35, 0, 0.3, 1); }
+  #nazorat { font-size: 20px; font-weight: 600; color: var(--turq); transition: color 0.4s; }
+  /* Son oldidagi П: darvozaning o'zi (shakli va navbatdagi darvozaning rangi: start va marra sariq, qolgani moviy) */
+  #nazorat::before { content: ''; display: inline-block; width: 21px; height: 13px; margin-right: 7px; border: 3px solid var(--turq); border-bottom: 0; }
+  #nazorat.start::before { border-color: var(--gold); }
+  #nazorat.otdi { color: #fff; animation: otdi var(--otdi, 0.6s) cubic-bezier(0.35, 0, 0.3, 1); }
+  #eng-yaxshi { font-size: 16px; color: var(--muted); }
+  #eng-yaxshi:empty { display: none; }
+  #tezlik-blok { position: fixed; right: 26px; bottom: 40px; text-align: right; pointer-events: none; font-variant-numeric: tabular-nums; }
+  #tezlik { display: block; font-size: 64px; font-weight: 700; line-height: 0.95; }
+  #tezlik-blok .birlik { font-size: 16px; color: var(--muted); letter-spacing: 0.04em; }
+  /* Motor: aylanish yoyi (oxiri qizil) va uzatma belgisi (1-5, R, N). Tanlash sahnasida ham ko'rinadi: Bo'sh joy + W ning javobi shu */
+  #motor { position: fixed; right: 152px; bottom: 44px; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; background: var(--glass); opacity: 0.85; pointer-events: none; }
+  #motor > * { grid-area: 1 / 1; }
+  #motor svg { width: 74px; height: 74px; }
+  #motor path { stroke: rgba(244, 240, 230, 0.2); }
+  #motor #yoy-qizil { stroke: #d8452e; }
+  #motor #yoy { stroke: var(--ink); }
+  #motor.qizil #yoy { stroke: #ff6a4a; }
+  #uzatma { font-size: 30px; font-weight: 700; line-height: 1; }
+
+  /* Boshlanishdagi yagona gap (stsepleniye hunari) va tagida tugmalar ro'yxati. Tanlash sahnasida doim turadi, haydash boshlangach so'nadi
+     (main.js, korsatkich). Keng oynada pastda: mashina nomini tanlash.js shu blokning ustiga qo'yadi, o'ng tomoni motor ko'rsatkichi va
+     pedallardan beri turadi. Tor yoki past oynada tepada (pastdagi @media) */
+  #klavish { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); transition: opacity 0.7s; pointer-events: none; }
+  #klavish.yoq { opacity: 0; }
+  #klavish .gap { margin: 0; max-width: calc(100vw - 490px); padding: 9px 22px 11px; border-radius: 16px; background: rgba(9, 17, 38, 0.72); border: 1px solid rgba(232, 192, 110, 0.6); font-size: 23px; font-weight: 600; line-height: 1.7; text-align: center; text-wrap: balance; }
+  #klavish .royxat { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; max-width: calc(100vw - 500px); padding: 8px 16px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); }
+  #klavish .royxat span { display: flex; align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; }
+  #klavish .yoki { color: var(--muted); }
+  body:not(.radio-bor) .radio-qator, body:not(.vaqt-bor) .vaqt-qator { display: none !important; }      /* K va T: faqat moduli ulangan bo'lsa (asosiy.js) */
+
+  /* Keskin burilishdan oldin: strelka. Oltin rang: tormozlash vaqti keldi */
+  #burilish { position: fixed; left: 50%; top: 92px; width: 92px; height: 92px; margin-left: -46px; display: grid; place-items: center; border-radius: 22px; background: var(--glass); border: 1px solid var(--line); color: var(--ink); transition: opacity 0.25s, color 0.15s, background 0.15s; pointer-events: none; }
+  #burilish svg { width: 62px; height: 62px; }
+  #burilish.chap svg { transform: scaleX(-1); }
+  #burilish.yoq { opacity: 0; }
+  #burilish.tormoz { color: #1b1d22; background: var(--gold); border-color: rgba(255, 255, 255, 0.5); }
+  kbd { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.3); font: 600 18px/1 var(--ui); color: var(--ink); }
+
+  #klavish .royxat kbd { min-width: 28px; height: 28px; padding: 0 7px; font-size: 15px; }
+
+  #qaytish-belgi { position: fixed; left: 50%; top: 96px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 14px; background: rgba(60, 20, 10, 0.62); border: 1px solid rgba(232, 192, 110, 0.6); font-size: 24px; font-weight: 700; color: var(--gold); transition: opacity 0.4s; pointer-events: none; }
+  #qaytish-belgi.yoq { opacity: 0; }
+  /* yol: yo'lakdan uzoqda, faqat navbatdagi darvoza tomonga strelka (R siz, ogohlantirish rangisiz) */
+  #qaytish-belgi.yol { background: var(--glass); border-color: var(--line); }
+  #qaytish-belgi .r { display: flex; align-items: center; gap: 10px; }
+  #qaytish-belgi.yol .r { display: none; }
+  /* Darvoza o'tkazib yuborilganda: darvoza qaysi tomonda ekanini ko'rsatadigan strelka (darvoza rangida) */
+  #nishon { display: inline-block; font-size: 30px; line-height: 1; color: var(--turq); }
+  #nishon.yoq { display: none; }
+
+  /* Tekshirilmagan nusxa: faqat boshlanish ekranida, haydash boshlanganda yo'qoladi */
+  #qoralama { position: fixed; left: 50%; top: 96px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); padding: 8px 16px 9px; border-radius: 12px; background: rgba(120, 34, 18, 0.78); border: 1px solid rgba(255, 190, 130, 0.7); font-size: 20px; font-weight: 700; letter-spacing: 0.01em; color: #ffe6cc; text-align: center; transition: opacity 0.7s; pointer-events: none; }
+  #qoralama.yoq { opacity: 0; }
+  #qoralama span { display: block; font-size: 13px; font-weight: 500; color: rgba(255, 230, 204, 0.8); }
+  #qoralama span:empty { display: none; }
+
+  /* Ko'rinish taklifi: bir qator gap va ko'rinish tugmasi, chap yuqorida, K (va T) ning tagida. Chaqiradi: __tekshiruv.taklif(matn) */
+  #taklif { position: fixed; left: 16px; top: 76px; z-index: 4; display: grid; justify-items: start; gap: 9px; max-width: min(300px, calc(100vw - 32px)); padding: 10px 12px 12px; border-radius: 12px; border: 1px solid rgba(232, 192, 110, 0.6); background: rgba(9, 17, 38, 0.86); font: 600 16px/1.35 var(--ui); transition: opacity 0.5s; }
+  body.vaqt-bor #taklif { top: 120px; } @media (min-width: 1000px) { #taklif { max-width: 420px; } } @media (max-width: 700px) { #taklif, body.vaqt-bor #taklif { top: 160px; } }
+  #taklif.yoq { opacity: 0; pointer-events: none; }
+  #taklif button { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 0; padding: 5px 14px 5px 9px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.7); background: var(--gold); color: #1b1d22; font: 700 17px/1.1 var(--ui); text-shadow: none; cursor: pointer; touch-action: manipulation; }
+  #taklif button kbd { min-width: 0; height: 26px; font-size: 13px; background: rgba(27, 29, 34, 0.9); border-color: transparent; color: #fff; }
+
+  /* Sinov varag'i: mashinani kod boshqaryapti (yoki sahifa ?sinov= bilan ochilgan). Oddiy o'yinda hech qachon chiqmaydi */
+  #sinov-belgi { position: fixed; inset: 0; z-index: 10; border: 6px solid #ff3ea5; pointer-events: none; }
+  #sinov-belgi.yoq { display: none; }
+  #sinov-belgi span { position: absolute; left: 0; top: 0; padding: 4px 14px 7px 9px; border-bottom-right-radius: 10px; background: #ff3ea5; color: #1c0513; font: 800 18px/1 var(--ui); letter-spacing: 0.12em; text-transform: uppercase; }
+
+  #manba { position: fixed; left: 14px; bottom: 10px; font-size: 12px; color: var(--muted); }
+  #manba a { color: inherit; }
+
+  #yuklash { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: #0b1530; transition: opacity 0.6s, visibility 0.6s; text-align: center; padding: 24px; }
+  #yuklash.tayyor { opacity: 0; visibility: hidden; }
+  #yuklash h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: 0.01em; }
+  #yuklash h1 span { color: var(--gold); }
+  #yuk-matn { margin: 0; min-height: 1.4em; color: var(--muted); }
+  #yuk-matn.xato { color: #ffb4a0; max-width: 560px; }
+  #yuklash .tasma { position: relative; width: min(320px, 70vw); height: 6px; background: #22304f; overflow: hidden; }
+  .yuk body > :not(#yuklash) { visibility: hidden !important; }      /* parda ortidagi yozuvlar hozircha chizilmaydi: asosiy.js ochishdan oldin ko'rsatadi */
+  /* Parda ostida: hamma ko'rsatkich bir marta chizib qo'yiladi (asosiy.js), birinchi ko'ringanda ekran to'xtamasin */
+  .isit body > :not(#yuklash):not(canvas) { animation: isit 0.5s linear infinite alternate !important; visibility: visible !important; transition: none !important; }
+  .isit #radio .kuy { max-width: 190px !important; opacity: 1 !important; transition: none !important; } .isit #tanlash .nom { animation: isit-nom 0.5s linear infinite alternate !important; }
+  .isit #tanlash .nom b::before { content: 'Matiz Nexia 1'; } .isit #tanlash .nom small::before { content: '52 ot kuchi'; }
+  @keyframes isit { from { opacity: 0.35; } to { opacity: 1; } }
+  @keyframes isit-nom { from { opacity: 0.35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  /* O'tib turadigan yorug'lik: sahifa band bo'lsa ham to'xtamaydi (faqat transform: uni brauzerning alohida oqimi yuritadi) */
+  #yuklash .tasma::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: #8fa6c8; opacity: 0.55; animation: otadi 1.3s linear infinite; will-change: transform; }
+  #yuklash.tayyor .tasma::after { animation: none; }
+  @keyframes otadi { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+  #yuk-son { margin: 0; min-height: 1.4em; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #yuk-chiziq { width: 100%; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+
+  /* Tor yoki past oynada (masalan ilovaning brauzer paneli, 842×889) gap va tugmalar ro'yxati tepada, soatning tagida turadi: pastda ular mashinaning
+     orqasini, raqamini va qo'zg'alishdagi tutunni yopardi. Mashina nomini tanlash.js (joylash) shunda mashinalarning tagiga qo'yadi */
+  @media (max-width: 1399px), (max-height: 860px) {
+    #klavish { top: 92px; bottom: auto; gap: 8px; transition: opacity 0.7s, top 0.5s cubic-bezier(0.35, 0, 0.3, 1); }
+    #klavish .gap { max-width: calc(100vw - 24px); padding: 5px 18px 7px; font-size: clamp(15px, 2.14vw, 20px); }
+    #klavish .gap kbd { min-width: 28px; height: 28px; font-size: 15px; }
+    #klavish .royxat { max-width: calc(100vw - 24px); padding: 6px 14px; }
+    /* Yozuv so'nguncha strelka yoki «R» belgisi chiqib qolsa, uning tagida turadi */
+    #burilish, #qaytish-belgi { transition: opacity 0.25s, color 0.15s, background 0.15s, top 0.3s 0.5s; }
+    #klavish:not(.yoq) ~ #burilish, #klavish:not(.yoq) ~ #qaytish-belgi { top: 212px; transition-delay: 0s; }
+    #qoralama { left: 14px; top: auto; bottom: 34px; transform: none; font-size: 17px; text-align: left; }
+  }
+  /* Yotiq oynada tanlash sahnasidagi mashinaning tomi balandda, soat esa u yerda yo'q: yozuv eng tepada turadi, haydash boshlanganda soatga joy beradi */
+  @media (min-width: 1000px) and (max-width: 1399px), (max-height: 860px) { body.tanlash #klavish { top: 16px; } }
+  @media (max-width: 700px) {
+    #aylanish-vaqti { font-size: 26px; }
+    #tezlik { font-size: 46px; }
+    #motor { right: 114px; bottom: 42px; width: 64px; height: 64px; }
+    #motor svg { width: 56px; height: 56px; }
+    #uzatma { font-size: 23px; }
+    #klavish { top: 180px; }                                   /* pedallar shu enda tepada, o'ngda turadi (effekt.js) */
+    body.tanlash #klavish .royxat { display: none; }
+    #klavish:not(.yoq) ~ #burilish, #klavish:not(.yoq) ~ #qaytish-belgi { top: 340px; }
+    kbd { min-width: 28px; height: 28px; font-size: 15px; }
+    #burilish { top: 78px; width: 72px; height: 72px; margin-left: -36px; border-radius: 18px; }
+    #burilish svg { width: 48px; height: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="sahna" tabindex="0" aria-label="Samarqand ko'chalarida poyga. Strelka klavishlari yoki W, A, S, D bilan haydaladi, bo'sh joy klavishi: stsepleniye."></canvas>
+
+<div id="vaqt-blok" class="soya" aria-live="off">
+  <span id="aylanish-vaqti" title="Aylanish vaqti">0:00.0</span>
+  <span id="nazorat" title="Nazorat nuqtasi">0/0</span>
+  <span id="eng-yaxshi" title="Eng yaxshi aylanish"></span>
+</div>
+<div id="tezlik-blok" class="soya"><span id="tezlik">0</span><span class="birlik">km/soat</span></div>
+<div id="motor" class="soya" aria-hidden="true">
+  <svg viewBox="0 0 100 100" fill="none" stroke-width="9"><path d="M13.6 73A42 42 0 1 1 86.4 73"/><path id="yoy-qizil" pathLength="100" d="M13.6 73A42 42 0 1 1 86.4 73"/><path id="yoy" pathLength="100" stroke-dasharray="0 200" d="M13.6 73A42 42 0 1 1 86.4 73"/></svg>
+  <span id="uzatma">N</span>
+</div>
+
+<div id="klavish" class="soya">
+  <p class="gap"><kbd>Bo'sh joy</kbd> stsepleniye: bosib turib <kbd>W</kbd> gaz bering, keyin birdan qo'yib yuboring</p>
+  <div class="royxat">
+    <span><kbd>↑</kbd> gaz</span>
+    <span><kbd>↓</kbd> tormoz, orqaga</span>
+    <span><kbd>←</kbd><kbd>→</kbd> burilish</span>
+    <span><kbd>R</kbd> yo'lakka qaytish</span>
+    <span class="radio-qator"><kbd>K</kbd> radio</span>
+    <span class="vaqt-qator"><kbd>T</kbd> kunduz, shom, tun</span>
+    <span class="yoki">yoki <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+  </div>
+</div>
+<div id="qaytish-belgi" class="yoq soya" aria-hidden="true"><span id="nishon" class="yoq">↑</span><span class="r"><kbd>R</kbd> ↺</span></div>
+<div id="qoralama" class="yoq soya" role="note">Qoralama: tekshirilmagan<span id="qoralama-nusxa"></span></div>
+<div id="taklif" class="soya yoq" role="status"><span></span><button type="button" tabindex="-1"><kbd>G</kbd><b></b></button></div>
+<div id="sinov-belgi" class="yoq" aria-hidden="true"><span>sinov</span></div>
+<div id="burilish" class="yoq" aria-hidden="true">
+  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 58V34a12 12 0 0 1 12-12h16"/><path d="M40 10l12 12-12 12"/></svg>
+</div>
+
+<div id="manba" class="soya">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> hissadorlari</div>
+
+<div id="yuklash" role="status">
+  <h1>Virtual <span>Samarqand</span></h1>
+  <p id="yuk-matn">O'yin yuklanmoqda</p>
+  <div class="tasma"><div id="yuk-chiziq"></div></div>
+  <p id="yuk-son"></p>
+</div>
+
+<script>
+  // Yuklash ekrani. Bosqich va ulushini asosiy.js aytadi (haqiqiy vaqtga mos); MB: shu paytgacha kelgan fayllarning haqiqiy hajmi, brauzerning o'z hisobidan.
+  // JAMI oldindan o'lchangan (bayt, siqilmagan): fayllar ko'p o'zgarsa, __oyin.yuklanish.hajm.keldi dan qayta yoziladi. Kam yozilgan bo'lsa, o'zi o'sadi
+  document.documentElement.classList.add('yuk');
+  window.__yuk = (() => {
+    const JAMI = { kocha: 8400000, eski: 5730000 }, el = id => document.getElementById(id), jami = () => Math.max(JAMI[/[?&]kocha=0(&|$)/.test(location.search) ? 'eski' : 'kocha'], keldi), mb = v => (v / 1e6).toFixed(1).replace('.', ',');
+    let keldi = 0, soni = 0, chiziq = 0, holat = ["O'yin yuklanmoqda", 0, ''];
+    const yoz = () => {
+      const m = el('yuk-matn'), c = el('yuk-chiziq'), s = el('yuk-son'); if (!m || m.classList.contains('xato')) return;
+      const k = keldi / jami(); chiziq = Math.max(chiziq, 0.03 * k, holat[1]); if (m.textContent !== holat[0]) m.textContent = holat[0]; c.style.transform = `scaleX(${chiziq.toFixed(3)})`;
+      s.textContent = holat[2] || (k < 0.98 ? `${mb(keldi)} / ${mb(jami())} MB` : `${Math.round(chiziq * 100)} %`);
+    };
+    let P = null; try { P = new PerformanceObserver(l => { for (const e of l.getEntries()) { keldi += e.decodedBodySize || 0; soni++; } yoz(); }); P.observe({ type: 'resource', buffered: true }); } catch (x) { /* sonsiz ham ochiladi */ }
+    const soat = setInterval(() => { if (window.__oyin && window.__oyin.tayyor) { clearInterval(soat); if (P) P.disconnect(); } }, 1000);
+    return { bosqich(matn, k, son = '') { holat = [matn, k, son]; soni++; yoz(); }, belgi: () => soni, hisob: () => ({ keldi: Math.round(keldi), jami: Math.round(jami()), soni }) };
+  })();
+</script>
+<!-- Kompyuter tekshiruvi -->
+<script data-korinish="kocha" data-navbat="1">
+// Virtual Samarqand: o'yin ochilmasidan oldin kompyuter tekshiruvi. Hech narsaga bog'liq emas, hech qayerga hech narsa yubormaydi.
+// Qo'yilishi ikki xil: sahifaning bosh qismida, qolgan skriptlardan oldin (o'lchov birdan o'tadi, sahifa kutadi);
+// yoki yuklash ekranidan keyin, data-navbat="1" bilan: avval ekran ko'rinadi, o'lchov bo'laklarga bo'linadi, yuklagich __tekshiruv.kut(f) bilan natijani kutadi.
+// Eski brauzer ham o'qiy olsin: faqat var va function, yangi yozuvlar yo'q.
+// Uch natija:
+//   KETADI        hech narsa ko'rinmaydi, o'yin odatdagidek ochiladi
+//   YENGIL        manzilga yengil ko'rinish sozlamasini o'zi qo'yadi (o'yin kodi uni keyin o'qiydi), boshlanish ekranidagi «To'liq ko'rinish» tugmasi bir marta kattalashadi
+//   KO'TARMAYDI   sahifaning qolgani ishlamaydi (o'yin fayllari so'ralmaydi), o'rniga sababi va nima qilish kerakligi yozilgan sahifa chiqadi
+// Manzilda: ?tekshiruv=1 natija sahifasi, yangidan o'lchaydi; ?baribir=1 to'smaydi; ?sifat=... (/yengil) ko'rinishni odam o'zi tanlagan, o'zgartirilmaydi. &ozi=1: qatorni shu fayl qo'ygan.
+// Ball: o'yin shu kompyuterda sekundiga taxminan nechta kadr chizadi (to'liq / yengil). Qisqa sinov ikki yukni o'lchaydi, uchburchak va piksel, protsessorni alohida; o'yin kadrining
+// narxi shu yuklarda ifodalangan (SOZ.korinish). Narxlar ikki uchda o'lchangan: RTX 3060 Ti da va protsessor chizadigan rejimda (≈200 barobar sekin), oradagi o'rtachasi olingan.
+(function () {
+  'use strict';
+  // ---------- sozlama: hamma chegara va narx shu yerda ----------
+  var SOZ = {
+    versiya: 3,                           // sinov yoki narx o'zgarsa oshiriladi: brauzerda saqlangan eski natija bekor bo'ladi
+    toliqKadr: 40, yengilKadr: 20,        // to'liq va yengil ko'rinish uchun kamida shuncha kadr (sekundiga)
+    yengilZich: [0.6, 1, 50],             // yengil ko'rinishda rasm zichligi: eng mayda va eng tiniq; sekundiga shuncha kadr chiqadigan eng tinig'i olinadi
+    ogirlik: 1,                           // o'yin og'irlashsa (masalan yangi Registon), bitta shu son oshiriladi: 1,3 = 30 % og'irroq
+    xotira: { toliq: 4, yengil: 2 },      // GB: xotirasi shuncha yoki kam bo'lsa, to'liq (yengil) ko'rinish taklif qilinmaydi. Brauzer yaxlitlab beradi, ba'zilari umuman bermaydi
+    yadro: 2,                             // protsessor shuncha oqimli yoki kam bo'lsa, birinchi ochilish yengil ko'rinishda (to'liq ko'rinishni ochish protsessorga og'ir). Vaqtincha: to'liq ko'rinish ikki yadroda 15 s dan tez ochilsa, 0 qilinadi (qoida o'chadi)
+    kod: 0.25,                            // ms: protsessor sinovi o'yin sozlangan kompyuterda (i5-12400F; o'lchanganda 0,17-0,33)
+    // Kadr narxi. uch: million uchburchak; piksel: har pikselga necha hissa; kod: protsessor, ms; nisbat: rasm oynadan necha barobar mayda (pikselNisbat)
+    korinish: {
+      m6d: { toliq: { uch: 12.2, piksel: 3.3, kod: 3.9, nisbat: 1.5 }, yengil: { uch: 5.2, piksel: 2.65, kod: 3, nisbat: 0.6 },
+        manzil: { sifat: 'silliqlash:0,soyaKaskad:1,soyaOlcham:1024,soyaUzoq:140,pikselNisbat:0.6' } },
+      // toliq: yangi Registon bilan o'lchangan (1920x1080, RTX 3060 Ti): og'ir joyi 10,2 ms (start), shu sonlar 11,5 ms beradi, ya'ni eskisidan (3,1 ms) 3-4 barobar og'irligi ichida: ogirlik 1 qoldi. Ortiqcha 13 % haydashdagi soya va aks uchun
+      // yengil: eski ko'chaga Registon maydoni qo'shildi, kadri startdagidan 0,8 ms uzunroq: ikkala son shunga oshirildi
+      kocha: { toliq: { uch: 30, piksel: 14, kod: 6.6, nisbat: 1.5, engKop: 2.3 }, yengil: { uch: 6.2, piksel: 3.1, kod: 3.9, nisbat: 0.6 },
+        manzil: { kocha: '0', sifat: 'silliqlash:0,soyaKaskad:1,soyaOlcham:1024,soyaUzoq:140,pikselNisbat:0.6' } }
+    },
+    qizdirish: 250, parti: 12, marta: 5, engKop: 900,      // ms: videokarta uyg'onishi; bitta o'lchov; o'lchovlar soni; hammasi shundan oshmaydi
+    bolak: 50,                            // ms: data-navbat rejimida shuncha ishlangach, brauzerga navbat beriladi
+    saqlash: 7                            // kun: shundan keyin qaytadan o'lchanadi
+  };
+  var XOTIRA = 'samarqand-poygasi.korinish', shu = document.currentScript, NAVBATLI = !!(shu && shu.getAttribute('data-navbat')), KOR = shu && shu.getAttribute('data-korinish') || 'm6d', K = SOZ.korinish[KOR] || SOZ.korinish.m6d;
+  var hozir = function () { return window.performance && performance.now ? performance.now() : +new Date(); }, boshi = hozir();
+
+  // ---------- saqlangan narsa: { oyin, karta, olchov, tanlov: 'toliq' | 'yengil', haqiqiy: { toliq: { kadr, pogona }, yengil } }. haqiqiy ni qorovul.js yozadi ----------
+  function oqi() { try { return JSON.parse(localStorage.getItem(XOTIRA)) || {}; } catch (x) { return {}; } }
+  function yoz(s) { try { localStorage.setItem(XOTIRA, JSON.stringify(s)); return true; } catch (x) { return false; } }
+
+  // ---------- sinov ----------
+  function dastur(gl, vs, fs) {
+    var p = gl.createProgram(), q = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]], i, s;
+    for (i = 0; i < 2; i++) { s = gl.createShader(q[i][0]); gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + q[i][1]); gl.compileShader(s); gl.attachShader(p, s); }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('dastur: ' + gl.getProgramInfoLog(p));
+    return p;
+  }
+  // O'lchov qadamlarga bo'lingan: har qadam qisqa, true qaytarsa yana chaqiriladi. Birdan ham (olcha), brauzerga navbat berib ham (bolib) yurgiziladi, natijasi bir xil
+  function olcha(gl, iz) { var O = olchaQur(gl, iz); while (O.qadam.length) if (!O.qadam[0]()) O.qadam.shift(); return O.natija(); }
+  function bolib(O, tugadi, xato) {
+    var b = hozir();
+    try { while (O.qadam.length) { if (!O.qadam[0]()) O.qadam.shift(); if (hozir() - b > SOZ.bolak) { boyalgach(function () { bolib(O, tugadi, xato); }); return; } } } catch (x) { xato(x); return; }
+    tugadi(O);
+  }
+  function olchaQur(gl, iz) {
+    var bosh = hozir(), T = 512, G = 256, D = 1024, px = new Uint8Array(4), i, j, k, s = 1, t0 = 1e9, a, x, bosho, tor, P, S, pn, sn, np = 1 / 64, nu = 1, tayyor, Q = { piksel: [], uch: [] }, olchangan = 0, prots = 0;
+    var qadam = [function () {
+    for (i = 0; i < 5; i++) kodIsh();
+    // rasm: 256 x 256 shovqin; soya: 1024 x 1024 chuqurlik
+    var b = new Uint8Array(G * G * 4); for (i = 0; i < b.length; i++) { s = (s * 16807) % 2147483647; b[i] = s & 255; }
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, D, D, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    a = [gl.TEXTURE_MIN_FILTER, gl.LINEAR, gl.TEXTURE_MAG_FILTER, gl.LINEAR, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]; for (i = 0; i < 8; i += 2) gl.texParameteri(gl.TEXTURE_2D, a[i], a[i + 1]);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, G, G, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.generateMipmap(gl.TEXTURE_2D);
+    // chiziladigan joy ekranga chiqmaydi
+    var r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, T, T);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer()); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    // to'r: 256 x 256 nuqta, 130 ming mayda uchburchak, har nuqtada joy, yo'nalish va rasm joyi
+    var v = new Float32Array(G * G * 8); x = new Uint32Array((G - 1) * (G - 1) * 6);
+    for (j = k = 0; j < G; j++) for (i = 0; i < G; i++) { v[k++] = i / G - 0.5; v[k++] = j / G - 0.5; v[k++] = ((i * 7 + j * 13) % 32) / 64; v[k++] = 0.3; v[k++] = 0.5; v[k++] = 0.8; v[k++] = i / 8; v[k++] = j / 8; }
+    for (j = k = 0; j < G - 1; j++) for (i = 0; i < G - 1; i++) { s = j * G + i; x[k++] = s; x[k++] = s + 1; x[k++] = s + G; x[k++] = s + 1; x[k++] = s + G + 1; x[k++] = s + G; }
+    bosho = gl.createVertexArray(); tor = gl.createVertexArray();
+    gl.bindVertexArray(tor); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, x, gl.STATIC_DRAW);
+    for (i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, i < 2 ? 3 : 2, gl.FLOAT, false, 32, i * 12); }
+    }, function () {
+    // piksel yuki: 27 marta soya solishtirish, 14 marta rasm o'qish va yorug'lik hisobi
+    P = dastur(gl, 'out vec2 u; void main() { vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); u = p; gl_Position = vec4(p, 0., 1.); }',
+      'uniform sampler2D t; uniform highp sampler2DShadow d; uniform float n; in vec2 u; out vec4 c; void main() { float s = 0.; for (int i = 0; i < 27; i++) { float a = float(i);' +
+      ' s += texture(d, vec3(u * .37 + vec2(mod(a, 5.), floor(a / 5.)) * .002 + .5, .5 + n * .001)); } vec3 N = normalize(vec3(sin(u * 9.), 1.)), r = vec3(s / 27.); for (int i = 0; i < 14; i++) {' +
+      ' float a = float(i) * 2.4 + n; vec3 k = textureLod(t, u * (1. + .1 * float(i)) + vec2(a, -a) * .013, mod(a, 3.)).rgb, L = normalize(k * 2. - 1. + N); float e = max(dot(N, L), .001); r += k * (e + pow(e, 8.)) / (.2 + e); } c = vec4(r / 1500., 1.); }');
+    }, function () {
+    S = dastur(gl, 'layout(location = 0) in vec3 p; layout(location = 1) in vec3 m; layout(location = 2) in vec2 u; uniform mat4 A[4]; uniform float n; out vec3 g; out vec2 w; out vec4 q;' +
+      ' void main() { vec4 o = A[0] * vec4(p, 1.); g = normalize(mat3(A[1]) * m); q = A[2] * o; w = u + n; gl_Position = A[3] * vec4(o.xyz, 1.); }',
+      'uniform sampler2D t; in vec3 g; in vec2 w; in vec4 q; out vec4 c; void main() { c = vec4(texture(t, w).rgb * max(g.z, .1) * .002 + q.xyz * 1e-4, 1.); }');
+    var M = new Float32Array(64); pn = gl.getUniformLocation(P, 'n'); sn = gl.getUniformLocation(S, 'n'); for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) M[i * 16 + j * 5] = 1;
+    gl.useProgram(P); gl.uniform1i(gl.getUniformLocation(P, 'd'), 1); gl.useProgram(S); gl.uniformMatrix4fv(gl.getUniformLocation(S, 'A'), false, M); tayyor = hozir();
+    }, function () {      // qizdirish
+      a = bir(piksel, np); yozIz('p', a); np = moslash(np, a[0]); a = bir(uch, nu); yozIz('u', a); nu = moslash(nu, a[0]); for (i = 0; i < 5; i++) kodIsh(); return hozir() - tayyor < SOZ.qizdirish;
+    }, function () {
+      for (i = 0; i < 4; i++) { gl.clear(gl.COLOR_BUFFER_BIT); a = hozir(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t0 = Math.min(t0, hozir() - a); }
+    }, function () {      // o'lchov
+      a = bir(piksel, np); yozIz('P', a); Q.piksel.push(Math.max(0.01, a[0] - t0) / a[1]);
+      a = bir(uch, nu); yozIz('U', a); Q.uch.push(Math.max(0.01, a[0] - t0) / a[1]);
+      return ++olchangan < SOZ.marta && (olchangan < 2 || hozir() - bosh < SOZ.engKop);
+    }, function () { if (gl.isContextLost() || gl.getError()) throw new Error('chizish'); prots = kod(); }];
+    function piksel(n) { var q = n < 1 ? Math.max(8, Math.round(T * Math.sqrt(n))) : T, a = Math.max(1, Math.round(n)), z; gl.viewport(0, 0, q, q); gl.useProgram(P); gl.bindVertexArray(bosho); for (z = 0; z < a; z++) { gl.uniform1f(pn, z); gl.drawArrays(gl.TRIANGLES, 0, 3); } return a * q * q / 1e6; }      // million piksel
+    function uch(n) { var a = Math.max(1, Math.round(n)), z; gl.viewport(0, 0, 128, 128); gl.useProgram(S); gl.bindVertexArray(tor); for (z = 0; z < a; z++) { gl.uniform1f(sn, z * 0.01); gl.drawElements(gl.TRIANGLES, x.length, gl.UNSIGNED_INT, 0); } return a * x.length / 3e6; }      // million uchburchak
+    function bir(f, n) { var t = hozir(), ish = f(n); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [hozir() - t, ish]; }      // readPixels videokarta tugatishini kutadi
+    function moslash(n, t) { return n * Math.min(8, Math.max(0.25, SOZ.parti / Math.max(t, 0.2))); }
+    function yozIz(h, q) { if (iz) iz.push([h, Math.round(hozir() - bosh), q[0], q[0] / q[1]]); }
+    function kam(r) { r.sort(function (a, b) { return a - b; }); return r[Math.floor((r.length - 1) / 4)]; }      // pastki chorak: boshqa dastur videokartani band qilgan lahzalar chiqib ketadi
+    return { qadam: qadam, natija: function () { return { piksel: kam(Q.piksel), uch: kam(Q.uch), kod: prots, kutish: t0, tayyor: tayyor - bosh, ms: hozir() - bosh }; } };
+  }
+  // Protsessor: o'yin kadridagidek ish (matritsa ko'paytirish, ko'rinish tekshiruvi, saralash). Videokarta sinovi paytida ham chaqirib turiladi: o'lchanadigan paytga kelib
+  // brauzer bu funksiyani tez holatiga o'tkazib bo'ladi. O'zgaruvchilari ichida e'lon qilingan: tashqarida turganda o'sha kompyuterda natija 0,4 bilan 2,8 ms orasida sakragan
+  var KM = new Float32Array(1200 * 16), yigindi = 0; (function () { for (var i = 0; i < KM.length; i++) KM[i] = ((i * 7919) % 1000) / 500 - 1; })();
+  function kodIsh() {
+    var m = KM, n = 1200, o = new Float32Array(16), r = [], i, j, k, l, q;
+    for (i = 0; i < n; i++) {
+      for (j = 0; j < 4; j++) for (k = 0; k < 4; k++) { q = 0; for (l = 0; l < 4; l++) q += m[l * 4 + k] * m[i * 16 + j * 4 + l]; o[j * 4 + k] = q; }
+      for (j = 0; j < 6; j++) if (o[12] * o[j] + o[13] * o[j + 1] + o[14] * o[j + 2] < -9) break;
+      if (j === 6) r.push({ z: o[14], i: i });
+    }
+    r.sort(function (a, b) { return a.z - b.z; }); yigindi += r.length;
+  }
+  function kod() {
+    var z, i, t, eng = 1e9, b0 = hozir();
+    for (z = 0; z < 10 && (z < 3 || hozir() - b0 < 60); z++) { t = hozir(); for (i = 0; i < 6; i++) kodIsh(); eng = Math.min(eng, (hozir() - t) / 6); }
+    return eng;
+  }
+  // ---------- baho ----------
+  // Rasm o'lchami: hozirgi oyna kichik ochilgan bo'lishi mumkin, shuning uchun ekranning 85 foizidan kam olinmaydi
+  function oynaMpx() { return Math.max((window.innerWidth || 0) * (window.innerHeight || 0), (screen.availWidth || 0) * (screen.availHeight || 0) * 0.85, 4e5) / 1e6; }
+  function zichlik(o) {
+    var k = K.yengil, z = SOZ.yengilZich, joy = 1000 / 1.1 / z[2] - k.uch * o.uch; return Math.round(20 * Math.min(z[1], Math.max(z[0], Math.sqrt(Math.max(0, joy) / (k.piksel * o.piksel * oynaMpx()))))) / 20;
+  }
+  function ballar(o) {
+    var css = oynaMpx(), dpr = window.devicePixelRatio || 1, B = {}, r, n, k, mp;
+    for (r in { toliq: 1, yengil: 1 }) { k = K[r]; n = Math.min(dpr, k.nisbat); mp = Math.min(css * n * n, k.engKop || 99); B[r] = Math.min(999, Math.round(1000 / (1.1 * Math.max((k.uch * o.uch + k.piksel * mp * o.piksel) * (r === 'toliq' ? SOZ.ogirlik : 1), k.kod * o.kod / SOZ.kod)))); }
+    return B;
+  }
+  function kartaNomi(gl) {
+    var e = gl.getExtension('WEBGL_debug_renderer_info'), n = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''), m = /^ANGLE \((.*)\)/.exec(n);
+    if (m) { m = m[1].split(', '); n = m[1] || m[0]; }
+    return n.replace(/^ANGLE \w+ Renderer: /, '').replace(/\(0x[0-9a-f]+\)/i, '').replace(/\b(Direct3D|OpenGL|D3D|vs_|Vulkan)\w*.*$/i, '').replace(/, or similar$/, '').replace(/\((R|TM)\)/gi, '').replace(/\s+/g, ' ').trim();
+  }
+  function grafika(oddiy) {
+    var a = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !oddiy };
+    try { return document.createElement('canvas').getContext('webgl2', a); } catch (x) { return null; }
+  }
+  function eskimi() {      // o'yin modullari ochiladigan brauzermi (importmap)
+    var s = window.HTMLScriptElement, m = /Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent);
+    if (!window.WebGL2RenderingContext || !window.URLSearchParams || !window.Promise || !('noModule' in document.createElement('script'))) return true;
+    return s && s.supports ? !s.supports('importmap') : !(m && +m[1] >= 89);
+  }
+
+  function tekshir(tugadi) {
+    var N = { natija: 'KETADI', rejim: 'toliq', sabab: '', karta: '', ball: null, kesh: false, tanlagan: false, ozi: false }, s = oqi(), p, gl, g1, kun = 864e5, h, xom, nom, eski = s.olchov;
+    N.xotira = navigator.deviceMemory || 0;
+    if (eskimi()) { N.natija = "KO'TARMAYDI"; N.sabab = 'eski'; tugadi(N); return; }
+    p = manzilOl();
+    N.korish = p.get('tekshiruv') === '1'; N.baribir = p.get('baribir') === '1'; N.qolda = p.has('sifat') || p.get('kocha') === '0'; N.p = p;
+    gl = grafika(false); if (!gl) { gl = grafika(true); N.dasturiy = !!gl; }
+    if (!gl) {
+      try { g1 = document.createElement('canvas').getContext('webgl'); } catch (x) { }
+      N.natija = "KO'TARMAYDI"; N.sabab = g1 ? 'karta' : 'yoqilmagan'; N.ochilmaydi = true; tugadi(N); return;
+    }
+    N.karta = kartaNomi(gl); if (/swiftshader|llvmpipe|softpipe|lavapipe|basic render|software/i.test(N.karta)) N.dasturiy = true;
+    if (s.oyin !== KOR + '.' + SOZ.versiya || s.karta !== N.karta) { s = { tanlov: s.tanlov, oyin: KOR + '.' + SOZ.versiya, karta: N.karta }; eski = null; }
+    h = s.haqiqiy || {}; for (nom in h) if (!h[nom] || !(+new Date() - h[nom].kun < SOZ.saqlash * kun)) delete h[nom];
+    if (N.dasturiy) { N.ball = { toliq: 0, yengil: 0 }; davomi(); }
+    else if (eski && !N.korish && +new Date() - eski.kun < SOZ.saqlash * kun && eski.kun <= +new Date()) { xom = eski; N.kesh = true; davomi(); }
+    else if (NAVBATLI) bolib(olchaQur(gl), function (O) { xom = O.natija(); xom.kun = +new Date(); davomi(); }, yiqildi);
+    else { try { xom = olcha(gl); xom.kun = +new Date(); } catch (x) { yiqildi(x); return; } davomi(); }
+    function yiqildi(x) { N.xato = String(x && x.message || x); davomi(); }
+    function davomi() {
+    if (xom) { N.xom = xom; N.ball = ballar(xom); N.zich = zichlik(xom); }
+    try { g1 = gl.getExtension('WEBGL_lose_context'); if (g1) g1.loseContext(); } catch (x) { }
+    // Haydashda o'lchangan haqiqiy kadr (qorovul.js) bashoratdan ustun
+    var toliq = h.toliq ? h.toliq.pogona < 2 : !N.ball || N.ball.toliq >= SOZ.toliqKadr, yengil = h.yengil ? h.yengil.kadr >= SOZ.yengilKadr : !N.ball || N.ball.yengil >= SOZ.yengilKadr;
+    N.kuchli = !N.dasturiy && /RTX \d{4}|GTX 1(0[678]|6[56])0|RX (4[78]0|5[789]0|[5-9]\d{3})|Arc.{0,6} [AB][3-9]/i.test(N.karta); if (!toliq && N.kuchli) toliq = yengil = true;      // kuchli karta: ochilishdagi yoki haydashdagi (h.toliq) o'lchov past chiqsa, u boshqa dastur bilan band bo'lgan
+    if (N.xotira && N.xotira <= SOZ.xotira.toliq && !h.toliq) { toliq = false; N.sabab = 'xotira'; }
+    if (N.xotira && N.xotira <= SOZ.xotira.yengil && !h.yengil) yengil = false;
+    N.yadro = navigator.hardwareConcurrency || 0; if (SOZ.yadro && N.yadro && N.yadro <= SOZ.yadro && !h.toliq && toliq) { toliq = false; N.sabab = 'yadro'; }
+    if (N.dasturiy) N.sabab = 'yoqilmagan'; else if (!yengil && !(N.xotira && N.xotira <= SOZ.xotira.yengil)) N.sabab = 'kuchsiz';
+    N.natija = toliq ? 'KETADI' : yengil ? 'YENGIL' : "KO'TARMAYDI"; N.rejim = toliq ? 'toliq' : 'yengil';
+    if (N.natija === 'KETADI' && xom) { s.olchov = xom; yoz(s); } else if (s.olchov) { delete s.olchov; yoz(s); }      // past natija saqlanmaydi: videokarta o'sha payt band bo'lgan bo'lishi mumkin, keyingi ochilishda qaytadan o'lchanadi
+    if (N.qolda) { N.rejim = 'yengil'; N.tanlagan = true; if (N.natija !== "KO'TARMAYDI" || !N.dasturiy) N.natija = 'YENGIL'; }
+    else if (s.tanlov || p.get('korinish') === 'toliq') { N.rejim = s.tanlov || 'toliq'; N.tanlagan = true; N.natija = N.rejim === 'toliq' ? 'KETADI' : 'YENGIL'; }      // odamning tanlovi o'lchovdan ham ustun. To'sadigani bitta: grafika umuman yo'q (yuqorida). korinish=toliq: brauzer eslab qololmaganda (tanla)
+    if (N.baribir && N.natija === "KO'TARMAYDI") { N.natija = 'YENGIL'; N.rejim = 'yengil'; }
+    tugadi(N);
+    }
+  }
+  // Navbatdagi kadr chizilib bo'lsin: yuklash ekrani ko'rinadi va qimirlab turadi (orqadagi varaqda brauzer kadr bermaydi: 0,2 s dan keyin baribir davom etadi)
+  function boyalgach(f) { var b = false; function bir() { if (!b) { b = true; f(); } } if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(bir, 0); }); setTimeout(bir, 200); }
+
+  // ---------- manzil ----------
+  function manzilOl() { var p = new URLSearchParams(location.search), n; if (p.has('ozi')) { for (n in K.manzil) p['delete'](n); p['delete']('ozi'); } return p; }      // ozi: oldingi ochilishda o'zimiz qo'yganmiz, qaytadan hal qilinadi
+  function manzilQoy(p, yengil) {
+    for (var n in K.manzil) if (yengil) p.set(n, n === 'sifat' && N && N.zich ? K.manzil[n].replace(/(pikselNisbat:)[\d.]+/, '$1' + N.zich) : K.manzil[n]); else if (n !== 'kocha' || p.get(n) === '0') p['delete'](n);
+    if (yengil) p.set('ozi', '1'); else p['delete']('ozi');
+    var q = p.toString().replace(/%3A/gi, ':').replace(/%2C/gi, ','); return location.pathname + (q ? '?' + q : '') + location.hash;
+  }
+  function tanla(rejim) {      // odam o'zi almashtirdi: eslab qolinadi, sahifa qaytadan ochiladi
+    var s = oqi(), p = new URLSearchParams(location.search); s.tanlov = rejim; if (s.haqiqiy) delete s.haqiqiy[rejim];
+    p['delete']('tekshiruv'); p['delete']('korinish'); p['delete']('baribir'); var saqlandi = yoz(s), m = manzilQoy(p, rejim === 'yengil'); if (rejim === 'yengil' && !saqlandi) m = m.replace('ozi=1', 'baribir=1'); if (rejim === 'toliq' && !saqlandi) m = m.replace(/(#|$)/, (m.indexOf('?') < 0 ? '?' : '&') + 'korinish=toliq$1');
+    location.replace(m); if (m === location.pathname + location.search + location.hash) location.reload();
+  }
+
+  // ---------- ko'rinish tugmasi va taklifi ----------
+  // Tugma: boshlanish ekranida doim turadi, W Registon va P Poyga qatorida (tanlash.js qatorni beradi: tugmaQoy). Taklif: haydashda ham, 7 soniya: taklif(matn). Klavishi G: faqat shu ikkisi ko'rinib turganda
+  var KORINISH = { toliq: ["To'liq ko'rinish", "chiroyliroq, sal sekinroq ochiladi"], yengil: ["Yengil ko'rinish", 'tezroq ochiladi'] }, TAKLIF = 7000, taklifT = null, ketdi = false;
+  function boshqasi() { return N.rejim === 'yengil' ? 'toliq' : 'yengil'; }
+  function almashtir() { if (!ketdi) { ketdi = true; tanla(boshqasi()); } }
+  function bosilsa(e) { e.addEventListener('pointerdown', function (q) { if (q.button > 0) return; q.preventDefault(); almashtir(); }); }
+  function ochildimi() { return !!(window.__oyin && window.__oyin.tayyor); }
+  function ochilgach(f) { if (ochildimi()) f(); else setTimeout(function () { ochilgach(f); }, 200); }
+  function tugmaQoy(qator) {
+    var e = document.createElement('button'), Q = KORINISH[boshqasi()]; e.type = 'button'; e.tabIndex = -1; e.id = 'korinish-tugma'; e.className = 'yol'; e.innerHTML = '<kbd>G</kbd><span><b></b><small></small></span>';
+    e.querySelector('b').textContent = Q[0]; e.querySelector('small').textContent = Q[1]; bosilsa(e); qator.appendChild(e);
+    if (N.rejim === 'yengil') ochilgach(function () { setTimeout(function () { e.className = 'yol tort'; }, 1100); });      // e'tibor tortadi: bir marta kattalashib tinadi
+    return e;
+  }
+  function taklif(matn) {
+    var e = document.getElementById('taklif'); if (!e) return;
+    ochilgach(function () { e.firstChild.textContent = matn; e.className = 'soya'; clearTimeout(taklifT); taklifT = setTimeout(function () { e.className = 'soya yoq'; }, TAKLIF); });
+  }
+  function taklifQur() { var e = document.getElementById('taklif'); if (!e) return; e.firstChild.textContent = N.rejim === 'yengil' ? "Tun va shom to'liq ko'rinishda" : "O'yin sekin yuryapti. Yengil ko'rinish tezroq"; e.querySelector('b').textContent = KORINISH[boshqasi()][0]; bosilsa(e.querySelector('button')); }
+  window.addEventListener('keydown', function (q) {
+    if (q.code !== 'KeyG' || q.repeat || q.ctrlKey || q.metaKey || q.altKey || !ochildimi()) return;
+    var e = document.getElementById('taklif'); if (document.body.classList.contains('tanlash') || e && !/yoq/.test(e.className)) { q.preventDefault(); almashtir(); }
+  });
+
+  // ---------- sahifa: ko'tarmaydi yoki ?tekshiruv=1 ----------
+  var CHROME = ["Manzil qatoriga <b>chrome://settings/system</b> deb yozib, Enter bosing", "«Use graphics acceleration when available» qatorini yoqing (ruscha: «Использовать аппаратное ускорение графики, если оно доступно»)"],
+    EDGE = ["Manzil qatoriga <b>edge://settings/system/manageSystem</b> deb yozib, Enter bosing", "«Use graphics acceleration when available» qatorini yoqing (ruscha: «Использовать ускорение обработки графики, если доступно»)"];
+  function matnlar(N) {
+    var edge = /Edg\//.test(navigator.userAgent), chrome = !edge && /Chrome\//.test(navigator.userAgent) && !/OPR\/|YaBrowser\//.test(navigator.userAgent);
+    var M = {
+      eski: ['Brauzeringiz eskirgan', "O'yin shaharni chizishi uchun yangiroq brauzer kerak.", ["Chrome, Edge yoki Firefox brauzerining oxirgi versiyasini o'rnating", 'Shu sahifani yangi brauzerda oching']],
+      yoqilmagan: ['Brauzeringizda videokarta yoqilmagan', "O'yin shaharni videokarta bilan chizadi, brauzer esa hozir undan foydalanmayapti.",
+        (edge ? EDGE : chrome ? CHROME : ["Brauzer sozlamalarida grafikani tezlatishni («graphics acceleration») yoqing"]).concat(['Brauzerni yopib, qaytadan oching', "Yordam bermasa, videokarta drayverini yangilang"])],
+      karta: ["O'yin bu videokartada ochilmaydi", 'Shaharni chizish uchun yangiroq videokarta kerak.', ["Videokarta drayverini yangilab, shu sahifani qayta oching", "Bo'lmasa, havolani boshqa kompyuterda oching"]],
+      kuchsiz: ["O'yin bu kompyuterda sekin yuradi", "Shahar katta, uni chizish bu kompyuterga og'irlik qiladi.", ["Noutbuk bo'lsa, quvvatga ulang", "Ortiqcha varaq va dasturlarni yoping, keyin shu sahifani qayta oching", "Yoki havolani boshqa kompyuterda oching"]],
+      xotira: ["O'yinga xotira yetmaydi", "O'yin 2 GB atrofida bo'sh xotira oladi, bu kompyuterda jami " + N.xotira + ' GB.', ["Ortiqcha varaq va dasturlarni yoping", "Yengil ko'rinishda sinab ko'ring yoki havolani boshqa kompyuterda oching"]]
+    };
+    if (N.natija === "KO'TARMAYDI") return M[N.sabab] || M.kuchsiz;
+    return ['Tekshiruv natijasi', N.natija === 'KETADI' ? "O'yin to'liq ko'rinishda ochiladi." : "O'yin yengil ko'rinishda ochiladi.", null];
+  }
+  function sahifa(N) {
+    var d = document, M = matnlar(N), b, m, u, i, q, ochiq = N.natija !== "KO'TARMAYDI", mayda, havola = location.origin + '/';
+    if (!NAVBATLI) d.write('<plaintext hidden>');      // sahifaning qolgani matnga aylanadi: o'yin kodi ishlamaydi, fayllari so'ralmaydi
+    else { if (window.stop) stop(); q = d.querySelectorAll('style'); for (i = 0; i < q.length; i++) q[i].parentNode.removeChild(q[i]); while (d.body.firstChild) d.body.removeChild(d.body.firstChild); d.body.className = ''; }      // yuklagich natijani kutib turibdi: o'yin boshlanmaydi
+    d.title = 'Virtual Samarqand'; b = d.body || d.documentElement.appendChild(d.createElement('body'));
+    u = d.createElement('style'); u.textContent = ':root { color-scheme: dark; } * { box-sizing: border-box; } html, body { height: 100%; } body { margin: 0; display: grid; place-items: center; padding: 20px; overflow: auto; background: radial-gradient(ellipse at 50% 20%, #16264f 0%, #0a1226 60%, #060a16 100%) fixed; color: #f4f0e6; font: 18px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }' +
+      ' main { width: 100%; max-width: 620px; display: grid; gap: 14px; } .nom { margin: 0; font-size: 16px; color: rgba(244, 240, 230, 0.78); } .nom b { color: #e8c06e; } h1 { margin: 0; font-size: 32px; line-height: 1.2; text-wrap: balance; } p { margin: 0; } ol { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 8px; }' +
+      ' li { position: relative; padding: 2px 0 2px 38px; counter-increment: n; } li::before { content: counter(n); position: absolute; left: 0; top: 3px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(79, 208, 214, 0.18); color: #4fd0d6; font-size: 15px; font-weight: 700; } li b { color: #4fd0d6; overflow-wrap: anywhere; }' +
+      ' .tugmalar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; } button { min-height: 50px; padding: 10px 20px; border-radius: 14px; font: 600 18px/1.3 "Segoe UI", system-ui, sans-serif; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.3); background: none; color: inherit; } button.asosiy { border-color: transparent; background: #e8c06e; color: #1b1d22; } button:focus-visible { outline: 3px solid #4fd0d6; outline-offset: 3px; }' +
+      ' .mayda { font-size: 14px; color: rgba(244, 240, 230, 0.72); font-variant-numeric: tabular-nums; } @media (max-height: 560px) { main { gap: 9px; } h1 { font-size: 26px; } body { font-size: 16px; } button { min-height: 44px; } }';
+    d.head.appendChild(u); m = d.createElement('main'); b.insertBefore(m, b.firstChild);
+    function qosh(teg, sinf, html) { var e = d.createElement(teg); if (sinf) e.className = sinf; e.innerHTML = html; m.appendChild(e); return e; }
+    qosh('p', 'nom', 'Virtual <b>Samarqand</b>'); qosh('h1', '', M[0]); qosh('p', '', M[1]);
+    if (M[2]) qosh('ol', '', '<li>' + M[2].join('</li><li>') + '</li>');
+    q = qosh('div', 'tugmalar', ''); m.lang = 'uz';
+    function tugma(matn, sinf, ish) { var e = d.createElement('button'); e.type = 'button'; e.className = sinf; e.textContent = matn; e.onclick = function () { ish(e); }; q.appendChild(e); return e; }
+    if (ochiq) i = tugma("O'yinni ochish", 'asosiy', function () { N.p['delete']('tekshiruv'); location.href = manzilQoy(N.p, false); });
+    else if (N.ochilmaydi || N.sabab === 'eski') i = tugma('Qayta tekshirish', 'asosiy', function () { location.reload(); });
+    else i = tugma("Yengil ko'rinishda sinab ko'rish", 'asosiy', function () { N.p['delete']('tekshiruv'); N.p.set('baribir', '1'); location.href = manzilQoy(N.p, true); });
+    tugma(ochiq ? 'Natijani nusxalash' : 'Havolani nusxalash', '', function (e) {
+      var matn = ochiq ? mayda.textContent : havola, asl = e.textContent;
+      function bol() { e.textContent = 'Nusxalandi'; setTimeout(function () { e.textContent = asl; }, 2500); }
+      function qolda() { var a = d.createElement('textarea'), ok = false; a.value = matn; m.appendChild(a); a.select(); try { ok = d.execCommand('copy'); } catch (x) { } m.removeChild(a); if (ok) bol(); else e.textContent = ochiq ? "Nusxalanmadi" : location.host; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(matn).then(bol, qolda); else qolda();
+    });
+    mayda = qosh('p', 'mayda', ''); mayda.textContent = satr(N); m.lastChild.id = 'natija'; i.focus();
+  }
+  // Bir qatorli natija: odam buni o'qib yoki nusxalab yuboradi
+  function satr(N) {
+    var x = N.xom, b = /(Edg|OPR|YaBrowser|Firefox|Chrome|MSIE|Version)[\/ ]([\d.]+)/.exec(navigator.userAgent) || ['', 'brauzer', ''], q = ['Tekshiruv: ' + (N.sabab === 'eski' ? b[1] + ' ' + b[2] : N.karta || 'videokarta topilmadi')];
+    if (N.dasturiy) q.push('protsessor chizyapti'); else if (N.ball) q.push("ball to'liq " + N.ball.toliq + ', yengil ' + N.ball.yengil);
+    if (x) q.push('uchburchak ' + x.uch.toFixed(2) + ', piksel ' + x.piksel.toFixed(2) + ', protsessor ' + x.kod.toFixed(2) + ' ms');
+    if (N.xotira) q.push('xotira ' + N.xotira + ' GB'); q.push('oyna ' + window.innerWidth + ' × ' + window.innerHeight + (window.devicePixelRatio && devicePixelRatio !== 1 ? ' × ' + (+devicePixelRatio.toFixed(2)) : '')); if (N.xato) q.push('xato: ' + N.xato);
+    return q.join(' · ');
+  }
+
+  // ---------- boshlash ----------
+  var N = null, kutuvchi = [];
+  function qayd(n) { N = n; N.SOZ = SOZ; N.olcha = olcha; N.kod = kod; N.kalit = XOTIRA; N.oyin = KOR; N.satr = function () { return satr(N); }; N.kut = kut; N.tugmaQoy = tugmaQoy; N.taklif = taklif; window.__tekshiruv = N; }
+  function kut(f) { if (N.hal) f(N); else kutuvchi.push(f); }      // yuklagich uchun: o'yin ochiladigan bo'lsagina chaqiriladi
+  function tugadi(n) {
+    qayd(n); N.ms = Math.round((hozir() - boshi) * 10) / 10;
+    if (N.natija === "KO'TARMAYDI" || N.korish) { if (NAVBATLI && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { sahifa(N); }); else sahifa(N); return; }
+    if (N.p) N.p = manzilOl();      // o'lchov ketayotganda sahifa manzilga o'z sozlamasini qo'shgan bo'lishi mumkin
+    if (N.p && !N.qolda) { var yangi = manzilQoy(N.p, N.rejim === 'yengil'); if (yangi !== location.pathname + location.search + location.hash) history.replaceState(null, '', yangi); }
+    taklifQur();
+    N.hal = true; for (var i = 0; i < kutuvchi.length; i++) kutuvchi[i](N);
+  }
+  qayd({ natija: '', rejim: 'toliq' });
+  function boshla() { try { tekshir(tugadi); } catch (x) { tugadi({ natija: 'KETADI', rejim: 'toliq', xato: String(x && x.message || x) }); } }      // tekshiruvning o'zi yiqilsa, o'yin odatdagidek ochiladi
+  // Yuklash ekrani chizilib, kadrlar tinchigach boshlanadi (ko'pi bilan 0,8 s kutiladi): brauzer hali o'z ekranini chizayotgan bo'lsa, videokartaga birinchi murojaat uni kutib, sahifani 0,7 s ushlab turardi.
+  // Shu payt o'yin fayllari yuklanaveradi: kutish ochilishni uzaytirmaydi
+  function tinchigach(f) { var b = false, n = 0, o = 0; function bir() { if (!b) { b = true; f(); } } function k() { var h = hozir(); n = o && h - o < 40 ? n + 1 : 0; o = h; if (n >= 3) bir(); else if (!b) requestAnimationFrame(k); } if (window.requestAnimationFrame) requestAnimationFrame(k); setTimeout(bir, 800); }
+  if (NAVBATLI) tinchigach(function () { boshi = hozir(); boshla(); }); else boshla();
+})();
+</script>
+<!-- Modullar xaritasi. kocha: to'liq ko'rinish, eski: yengil ko'rinish (&kocha=0). imports: almashtirilgan modullar; oldin: oldindan olinadigan fayllar;
+     muz: o'yinda bor modullar. Yangi modul qo'shsangiz, shu ro'yxatlarga ham yozing. -->
+<script type="application/json" id="nusxa-xarita">{"kocha":{"imports":{"three":"../kutubxona/three/build/three.module.js","three/addons/":"../kutubxona/three/examples/jsm/","../samarqand/js/data.js":"../samarqand/js/relyef/data.js","../samarqand/js/terrain.js":"../samarqand/js/relyef/terrain.js","../samarqand/js/city.js":"../samarqand/js/relyef/city.js","../samarqand/js/monuments.js":"../samarqand/js/relyef/monuments.js","../samarqand/js/sifat3/yol.js":"../samarqand/js/relyef/yol.js","../samarqand/js/sifat3/bino.js":"../samarqand/js/relyef/bino.js","../samarqand/js/sifat3/nusxa.js":"../samarqand/js/relyef/nusxa.js","../samarqand/js/sifat3/devor.js":"../samarqand/js/relyef/devor.js","../samarqand/js/sifat3/chiroq.js":"../samarqand/js/relyef/chiroq.js","./js/shahar.js":"../samarqand/js/kocha/oyin.js"},"oldin":["../kutubxona/three/build/three.module.js","../kutubxona/three/examples/jsm/utils/BufferGeometryUtils.js","../kutubxona/three/examples/jsm/loaders/GLTFLoader.js","./js/asosiy.js","./js/boshqaruv.js","./js/chiroq.js","./js/effekt.js","./js/faro.js","./js/geympad.js","./js/kabina.js","./js/kamera.js","./js/kocha-rang.js","./js/mashina.js","./js/model.js","./js/ochilish.js","./js/piyoda.js","./js/poyga.js","./js/qorovul.js","./js/radio.js","./js/registon-kirish.js","./js/sharpa-yol.js","./js/sharpa.js","./js/sinov.js","./js/sozlama.js","./js/suv.js","./js/tag.js","./js/tanlash.js","./js/tiqildi.js","./js/toqnashuv.js","./js/tosiqlar.js","./js/tovush.js","./js/vaqt.js","./js/xarita.js","./js/xavf.js","./js/yer.js","./js/yolak.js","./js/yuza.js","../samarqand/js/kocha/oyin.js","../samarqand/js/kocha/ochil.js","../samarqand/js/kocha/yadro.js","../samarqand/js/kocha/osmon.js","../samarqand/js/kocha/soya.js","../samarqand/js/kocha/tasvir.js","../samarqand/js/kocha/naqsh.js","../samarqand/js/kocha/vaqt.js","../samarqand/js/kocha/halqa.js","../samarqand/js/kocha/yer.js","../samarqand/js/kocha/ot.js","../samarqand/js/kocha/daraxt.js","../samarqand/js/kocha/uylar.js","../samarqand/js/kocha/uy.js","../samarqand/js/kocha/turgan.js","../samarqand/js/kocha/yodgor.js","../samarqand/js/kocha/mashina-boyoq.js","./js/kocha.js","../samarqand/js/kocha/uzoq-yollar.js","../samarqand/js/relyef/terrain.js","../samarqand/js/util.js","../samarqand/js/relyef/data.js","../samarqand/js/textures.js","../samarqand/js/terrain.js?asl=1","../samarqand/js/relyef/relyef.js","../samarqand/js/relyef/poydevor.js","../samarqand/js/relyef/dala.js","../samarqand/js/relyef/manba.js","../samarqand/js/data.js?asl=1","../samarqand/js/relyef/city.js","../samarqand/js/relyef/monuments.js","../samarqand/js/registon/ula.js","../samarqand/js/relyef/maqbara.js","../samarqand/js/relyef/masjid.js","../samarqand/js/relyef/monuments-bol.js","../samarqand/js/relyef/guramir.js","../samarqand/js/relyef/registon-devor.js","../samarqand/js/city.js?asl=1","../samarqand/js/relyef/devor.js","../samarqand/js/relyef/tirgak.js","../samarqand/js/relyef/kes.js","../samarqand/js/sifat3/devor.js?asl=1","../samarqand/js/registon/binolar.js","../samarqand/js/registon/shakl-yigish.js","../samarqand/js/registon/shakl-sherdor.js","../samarqand/js/registon/shakl-ulugbek.js","../samarqand/js/registon/shakl-tillakori.js","../samarqand/js/registon/shakl-ravoq.js","../samarqand/js/registon/shakl-qism.js","../samarqand/js/registon/shakl-tana.js","../samarqand/js/registon/naqsh.js","../samarqand/js/registon/maydon.js","../samarqand/js/registon/maydon-naqsh.js"],"kirish":"./js/asosiy.js","muz":["boshqaruv","chiroq","effekt","faro","geympad","kabina","kamera","kocha","kocha-rang","mashina","maydon","model","ochilish","piyoda","poyga","qorovul","radio","registon-kirish","shahar","sharpa","sharpa-yol","sinov","sozlama","suv","tag","tanlash","tiqildi","toqnashuv","tosiqlar","tovush","vaqt","xarita","xavf","yer","yolak","yuza"],"qor":["qor"],"f2":[],"bor":["main","sozlama","boshqaruv","shahar","toqnashuv","yolak","mashina","kamera","poyga","sinov","model","tanlash","effekt","tovush","suv","xarita","kabina","piyoda"],"f4":[]},"eski":{"imports":{"three":"../kutubxona/three/build/three.module.js","three/addons/":"../kutubxona/three/examples/jsm/","../samarqand/js/data.js":"../samarqand/js/relyef/data.js","../samarqand/js/terrain.js":"../samarqand/js/relyef/terrain.js","../samarqand/js/city.js":"../samarqand/js/relyef/city.js","../samarqand/js/monuments.js":"../samarqand/js/relyef/monuments.js","../samarqand/js/sifat3/yol.js":"../samarqand/js/relyef/yol.js","../samarqand/js/sifat3/bino.js":"../samarqand/js/relyef/bino.js","../samarqand/js/sifat3/nusxa.js":"../samarqand/js/relyef/nusxa.js","../samarqand/js/sifat3/devor.js":"../samarqand/js/relyef/devor.js","../samarqand/js/sifat3/chiroq.js":"../samarqand/js/relyef/chiroq.js"},"oldin":["../kutubxona/three/build/three.module.js","../kutubxona/three/examples/jsm/utils/BufferGeometryUtils.js","../kutubxona/three/examples/jsm/loaders/GLTFLoader.js","../kutubxona/three/examples/jsm/csm/CSM.js","../kutubxona/three/examples/jsm/csm/CSMFrustum.js","../kutubxona/three/examples/jsm/csm/CSMShader.js","./js/asosiy.js","./js/boshqaruv.js","./js/chiroq.js","./js/effekt.js","./js/faro.js","./js/geympad.js","./js/kabina.js","./js/kamera.js","./js/kocha-rang.js","./js/mashina.js","./js/model.js","./js/ochilish.js","./js/piyoda.js","./js/poyga.js","./js/qorovul.js","./js/radio.js","./js/registon-kirish.js","./js/sharpa-yol.js","./js/sharpa.js","./js/sinov.js","./js/sozlama.js","./js/suv.js","./js/tag.js","./js/tanlash.js","./js/tiqildi.js","./js/toqnashuv.js","./js/tosiqlar.js","./js/tovush.js","./js/vaqt.js","./js/xarita.js","./js/xavf.js","./js/yer.js","./js/yolak.js","./js/yuza.js","./js/shahar.js","./js/yaqin.js","../samarqand/js/sky.js","../samarqand/js/sifat3/sifat.js","../samarqand/js/sifat3/yuza.js","../samarqand/js/sifat3/yoruglik.js","../samarqand/js/sifat3/yer.js","../samarqand/js/relyef/yol.js","../samarqand/js/relyef/chiroq.js","../samarqand/js/relyef/nusxa.js","../samarqand/js/relyef/bino.js","../samarqand/js/sifat3/daraxt.js","../samarqand/js/sifat3/yol.js?asl=1","../samarqand/js/relyef/holat.js","../samarqand/js/sifat3/chiroq.js?asl=1","../samarqand/js/sifat3/nusxa.js?asl=1","../samarqand/js/sifat3/bino.js?asl=1","../samarqand/js/relyef/terrain.js","../samarqand/js/util.js","../samarqand/js/relyef/data.js","../samarqand/js/textures.js","../samarqand/js/terrain.js?asl=1","../samarqand/js/relyef/relyef.js","../samarqand/js/relyef/poydevor.js","../samarqand/js/relyef/dala.js","../samarqand/js/relyef/manba.js","../samarqand/js/data.js?asl=1","../samarqand/js/relyef/city.js","../samarqand/js/relyef/monuments.js","../samarqand/js/registon/ula.js","../samarqand/js/relyef/maqbara.js","../samarqand/js/relyef/masjid.js","../samarqand/js/relyef/monuments-bol.js","../samarqand/js/relyef/guramir.js","../samarqand/js/relyef/registon-devor.js","../samarqand/js/city.js?asl=1","../samarqand/js/relyef/devor.js","../samarqand/js/relyef/tirgak.js","../samarqand/js/relyef/kes.js","../samarqand/js/sifat3/devor.js?asl=1","../samarqand/js/registon/binolar.js","../samarqand/js/registon/shakl-yigish.js","../samarqand/js/registon/shakl-sherdor.js","../samarqand/js/registon/shakl-ulugbek.js","../samarqand/js/registon/shakl-tillakori.js","../samarqand/js/registon/shakl-ravoq.js","../samarqand/js/registon/shakl-qism.js","../samarqand/js/registon/shakl-tana.js","../samarqand/js/registon/naqsh.js","../samarqand/js/registon/maydon.js","../samarqand/js/registon/maydon-naqsh.js"],"kirish":"./js/asosiy.js","muz":["boshqaruv","chiroq","effekt","faro","geympad","kabina","kamera","kocha","kocha-rang","mashina","maydon","model","ochilish","piyoda","poyga","qorovul","radio","registon-kirish","shahar","sharpa","sharpa-yol","sinov","sozlama","suv","tag","tanlash","tiqildi","toqnashuv","tosiqlar","tovush","vaqt","xarita","xavf","yaqin","yer","yolak","yuza"],"qor":["qor"],"f2":[],"bor":["main","sozlama","boshqaruv","shahar","toqnashuv","yolak","mashina","kamera","poyga","sinov","model","tanlash","effekt","tovush","suv","yaqin","xarita","kabina","piyoda"],"f4":[]}}</script>
+<script>
+  // Bu oddiy skript (modul emas): modullar xaritasi (importmap) birinchi modul yuklanishidan oldin qo'yilishi shart.
+
+
+
+  // &oddiy=1: parametrlarni shu qator qo'ygan, sahifa yangilansa, qaytadan olinadi
+  // Yer balandligi fayli modullar bilan yonma-yon so'raladi: ilgari ular olingandan keyin, eng oxirida so'ralardi. Manzildagi ?v= relyef.js dagi bilan bir xil bo'lsin
+  if (!/[?&](relyef|nusxa|maydon)=/.test(location.search)) window.__relyef2 = fetch('../samarqand/js/relyef/relyef2.bin').then(j => j.ok ? j.arrayBuffer() : null).catch(() => null);
+  { const p = new URLSearchParams(location.search); if (p.get('taxlam') !== '1' && (!p.has('fizika') || p.has('oddiy'))) { for (const [k, v] of [['fizika', '4'], ['yolak', 'kulolon'], ['aks', '0'], ['oddiy', '1']]) p.set(k, v); history.replaceState(null, '', location.pathname + '?' + p + location.hash); } }
+  // Rad etilgan so'rovni qayta yuborish. Oddiy skriptda, hamma fetch dan oldin turadi.
+  // Nega: server (python -m http.server) navbatida 5 ta ulanish turadi, band paytda so'rovni rad etadi. Bitta muhim fayl (.json, .bin) olinmasa,
+  // o'yin hech narsa demay eski fizika yoki tekis shahar bilan ochilardi. Endi o'yin ochilguncha har fetch: ko'pi 4 tasi birdan; rad etilsa yoki 15 s javob kelmasa
+  // 5 martagacha qayta (0,2; 0,4; ... 1 s). Shunda ham olinmasa: .js va model oldingidek (so'raganga xato qaytadi), .json va .bin xato yozib to'xtaydi.
+  // 45 s da ochilmasa «Uzoq cho'zildi» yozuvi chiqadi, yuklash davom etaveradi. O'yin ochilgach (__oyin.tayyor) fetch asl holiga qaytadi: na navbat, na chegara.
+  {
+    const haqiqiy = window.fetch, asl = haqiqiy.bind(window), kut = ms => new Promise(h => setTimeout(h, ms)), tayyormi = () => !!(window.__oyin && window.__oyin.tayyor);
+    const S = window.__sorash = { soni: 0, qayta: 0, javobsiz: 0, xotiradan: 0, olinmadi: [], yolda: [] };
+    // Model, .json, .bin va papka ro'yxati ochilish paytida bir marta so'raladi: ikkinchi so'ragan (masalan ko'chadagi turgan mashina bilan o'yinchiniki bitta .glb) shu javobni oladi. O'yin ochilgach bo'shatiladi
+    const xotira = new Map(), birMarta = y => /\/$|\.(glb|json|bin)$/.test(y);
+    const muhim = y => y.endsWith('/') || y.endsWith('.bin') || (y.endsWith('.json') && !y.endsWith('/holat.json'));      // oyin/nusxa.json: faqat «Qoralama» yozuvi, usiz ham bir xil o'yin
+    const navbat = []; let band = 0; const kir = () => band < 4 ? (band++, null) : new Promise(h => navbat.push(h)), chiq = () => { const h = navbat.shift(); if (h) h(); else band--; };
+    const bizniki = window.fetch = async (u, s) => {
+      const url = new URL(u && u.url || u, document.baseURI), usul = s && s.method || u && u.method || 'GET';
+      if (tayyormi() || usul !== 'GET' || url.origin !== location.origin || url.protocol === 'blob:' || s && s.signal) return asl(u, s);
+      if (!birMarta(url.pathname)) return sorov(u, s, url);
+      if (!xotira.has(url.pathname)) xotira.set(url.pathname, sorov(u, s, url).then(async r => [await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }])); else S.xotiradan++;
+      try { const [b, h] = await xotira.get(url.pathname); return new Response(b, h); } catch (x) { xotira.delete(url.pathname); throw x; }
+    };
+    const sorov = async (u, s, url) => {
+      const m = muhim(url.pathname), ich = m || /\.(js|glb)$/.test(url.pathname); S.soni++;
+      for (let i = 1; ; i++) {
+        await kir(); S.yolda.push(url.pathname);
+        const uz = new AbortController(); let t = 0; const soat = setInterval(() => { if (++t === 15) { S.javobsiz++; uz.abort(new Error("15 s javob yo'q")); } }, 1000);      // sahifa band turgan payt sanalmaydi
+        try {
+          const r = await asl(u, { ...s, signal: uz.signal }); if (!ich) return r;      // model: javob boshlangach sanoq to'xtaydi, sekin kelsa ham uzilmaydi
+          const b = []; if (r.body) for (const o = r.body.getReader(); ;) { t = 0; const q = await o.read(); if (q.done) break; b.push(q.value); }      // qolgani shu urinish ichida oxirigacha o'qiladi: o'rtasida uzilsa yoki 15 s jim qolsa ham qayta so'raladi
+          return new Response(new Blob(b), { status: r.status, statusText: r.statusText, headers: r.headers });
+        } catch (x) {
+          if (i > 5) {
+            S.olinmadi.push(url.pathname); if (!m || tayyormi()) throw x;
+            const t = "Xatolik: o'yin fayli olinmadi (" + url.pathname + "). Sahifani yangilang (F5)", e = document.getElementById('yuk-matn');
+            if (e) { e.textContent = t; e.classList.add('xato'); } window.__oyin = { tayyor: false, xato: t }; console.error(t, x);
+            return new Promise(() => {});      // shu yerda to'xtaydi: o'yin boshqacha ochilmaydi
+          }
+          S.qayta++;
+        } finally { clearInterval(soat); S.yolda.splice(S.yolda.indexOf(url.pathname), 1); chiq(); }
+        await kut(200 * i);
+      }
+    };
+    // Qorovul: ko'rinib turgan sahifa 45 s da ochilmasa (internetdan keladigan three.js osilib qolsa ham), yozuv chiqadi. Hech narsa to'xtatilmaydi
+    let jami = 0, oldingi = performance.now(), yozuv = null;
+    const qorovul = setInterval(() => {
+      const hozir = performance.now(), O = window.__oyin, parda = document.getElementById('yuklash'); if (!document.hidden) jami += hozir - oldingi; oldingi = hozir;
+      if (O && (O.tayyor || O.xato)) { clearInterval(qorovul); xotira.clear(); if (O.tayyor && window.fetch === bizniki) window.fetch = haqiqiy; if (O.xato && yozuv) yozuv.remove(); return; }
+      if (yozuv || jami < 45000 || !parda) return;
+      yozuv = document.createElement('p'); yozuv.id = 'yuk-uzoq'; yozuv.style.cssText = 'margin: 0; color: #ffb4a0'; yozuv.textContent = "Uzoq cho'zildi. Sahifani yangilang (F5)"; parda.append(yozuv);
+      console.warn('Yuklash 45 s dan oshdi. Javobi kutilayotgan fayllar: ' + (S.yolda.join(', ') || "yo'q"));
+    }, 1000);
+    // Katta fayllar birinchi soniyada so'raladi, modullar bilan yonma-yon: ilgari o'yin ularni bittalab, navbati kelganda so'rardi
+    for (const y of ['../samarqand/city.json', ...(/[?&]kocha=0(&|$)/.test(location.search) ? [] : ['../samarqand/js/kocha/kulolon.json']), ...['damas', 'matiz', 'nexia1', 'nexia2'].map(n => `mashinalar/${n}.glb`)]) fetch(y, { cache: 'no-cache' }).catch(() => null);
+  }
+  // Yuklagich. Modullar xaritasi, oldindan olinadiganlar va kirish moduli yuqorida, id="nusxa-xarita" da.
+
+  (async () => {
+    // Kompyuter tekshiruvi natijasi kutiladi: u kuchsiz kompyuterda manzilga kocha=0 va yengil sozlamani qo'yadi, pastdagi qatorlar esa ularni o'qiydi. O'yin ochilmaydigan bo'lsa, bu yerdan o'tilmaydi
+    await new Promise(hal => { const T = window.__tekshiruv; if (T && T.kut) T.kut(hal); else hal(); });
+    const P0 = new URLSearchParams(location.search), X = JSON.parse(document.getElementById('nusxa-xarita').textContent)[P0.get('kocha') === '0' ? 'eski' : 'kocha'];
+    const xarita = document.createElement('script');
+    xarita.type = 'importmap'; xarita.textContent = JSON.stringify({ imports: X.imports });
+    document.head.appendChild(xarita);
+    window.__yangi = []; window.__f2 = X.f2; window.__bor = X.bor; window.__f4 = X.f4;
+    window.__muz = +P0.get('qor') > 0 ? X.muz.concat(X.qor) : X.muz;      // nusxada bor modullar (asosiy.js, bormi)
+    // Modullarni oldindan olish: 4 tadan
+    const kut = ms => new Promise(hal => setTimeout(hal, ms)), havolalar = X.oldin.slice();
+    const oldinOl = u => new Promise(hal => { const l = document.createElement('link'); l.rel = 'modulepreload'; if (/^https:/.test(u)) l.crossOrigin = 'anonymous'; l.onload = l.onerror = hal; setTimeout(hal, 15000); l.href = u; document.head.append(l); });
+    await Promise.all([1, 2, 3, 4].map(async () => { while (havolalar.length) await oldinOl(havolalar.shift()); }));
+    // Shunda ham sahifa ochilmasa, u bir marta o'zi qayta yuklanadi (olinmagan modulni brauzer shu sahifada qayta so'ramaydi). Ikkinchi marta
+    // ham bo'lmasa xato yoziladi. Belgini sahifa to'liq ochilganda asosiy.js o'chiradi.
+    window.__qaytaOch = () => {
+      try { if (sessionStorage.getItem('oyin-qayta')) return false; sessionStorage.setItem('oyin-qayta', '1'); } catch (x) { return false; }
+      kut(700).then(() => location.reload()); return true;
+    };
+    import(new URL(X.kirish, location.href).href).catch(xato => {
+      console.error(xato);
+      if (window.__qaytaOch()) return;
+      const s = document.getElementById('yuk-matn');
+      s.textContent = 'Xatolik: ' + (xato && xato.message ? xato.message : xato); s.classList.add('xato');
+      window.__oyin = { tayyor: false, xato: String(xato && xato.stack || xato) };
+    });
+  })();
+  // Sahifadan chiqilganda videokarta va xotira bo'shatiladi: brauzer eski o'yinni «orqaga» tugmasi uchun butunligicha saqlab turadi. «Orqaga» bosilsa, o'yin qaytadan ochiladi
+  addEventListener('pagehide', () => { const O = window.__oyin, I = O && O.ichki; if (!I || !I.renderer) return; try { I.renderer.domElement.addEventListener('webglcontextlost', e => e.stopImmediatePropagation(), { capture: true, once: true }); I.scene.traverse(o => { const g = o.geometry; if (g) { g.dispose(); for (const k in g.attributes) delete g.attributes[k]; g.index = null; } }); I.renderer.dispose(); I.renderer.forceContextLoss(); } catch (x) { } for (const k in I) delete I[k]; });
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+</script>
+</body>
+</html>
