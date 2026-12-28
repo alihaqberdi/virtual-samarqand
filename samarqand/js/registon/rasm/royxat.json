@@ -1,0 +1,1201 @@
+{
+ "arqon-koshin": {
+  "olcham": [
+   1,
+   1
+  ],
+  "rang": "#5b6771",
+  "gadir": 0.25,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   320,
+   320
+  ],
+  "iz": "78c335f226",
+  "kb": [
+   6,
+   2,
+   2
+  ],
+  "kech": "y"
+ },
+ "arqon-oqqora": {
+  "olcham": [
+   1,
+   1
+  ],
+  "rang": "#5b696d",
+  "gadir": 0.25,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   256,
+   256
+  ],
+  "iz": "7cd3d92b76",
+  "kb": [
+   4,
+   1,
+   2
+  ],
+  "kech": "y"
+ },
+ "bannai-minora": {
+  "olcham": [
+   2.2,
+   7.4
+  ],
+  "rang": "#6b6e6f",
+  "gadir": 0.67,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   368,
+   1244
+  ],
+  "iz": "19ced737aa",
+  "kb": [
+   129,
+   18,
+   43
+  ],
+  "kech": "k"
+ },
+ "bannai-sherdor": {
+  "olcham": [
+   1.472,
+   1.472
+  ],
+  "rang": "#625e5b",
+  "gadir": 0.77,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   412,
+   412
+  ],
+  "iz": "9f61baf400",
+  "kb": [
+   27,
+   11,
+   11
+  ],
+  "kech": "k"
+ },
+ "bannai-siyrak": {
+  "olcham": [
+   1,
+   0.99
+  ],
+  "rang": "#726662",
+  "gadir": 0.87,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   216,
+   212
+  ],
+  "iz": "f35d021bf3",
+  "kb": [
+   5,
+   2,
+   3
+  ],
+  "kech": "y"
+ },
+ "bannai-tillakori": {
+  "olcham": [
+   1.9092,
+   1.9092
+  ],
+  "rang": "#5c554d",
+  "gadir": 0.79,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   548,
+   548
+  ],
+  "iz": "34af945700",
+  "kb": [
+   64,
+   18,
+   25
+  ]
+ },
+ "bannai-ulugbek": {
+  "olcham": [
+   1.6,
+   1.6
+  ],
+  "rang": "#635f5c",
+  "gadir": 0.77,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   408,
+   408
+  ],
+  "iz": "c27c1d1e03",
+  "kb": [
+   26,
+   10,
+   11
+  ],
+  "kech": "y"
+ },
+ "bannai-yon": {
+  "olcham": [
+   2.8991378028648453,
+   2.8991378028648453
+  ],
+  "rang": "#6b6f6f",
+  "gadir": 0.7,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   580,
+   580
+  ],
+  "iz": "d91e42e809",
+  "kb": [
+   112,
+   22,
+   36
+  ]
+ },
+ "belbog-oq": {
+  "olcham": [
+   1.2,
+   0.6
+  ],
+  "rang": "#4e5869",
+  "gadir": 0.26,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   512,
+   256
+  ],
+  "iz": "b6bba74dc1",
+  "kb": [
+   12,
+   2,
+   4
+  ],
+  "kech": "y"
+ },
+ "boyin-sherdor": {
+  "olcham": [
+   4,
+   2
+  ],
+  "rang": "#6a8399",
+  "gadir": 0.25,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   1024,
+   512
+  ],
+  "iz": "ea31082fd1",
+  "kb": [
+   59,
+   7,
+   21
+  ],
+  "kech": "y"
+ },
+ "boyin-tillakori": {
+  "olcham": [
+   2.9,
+   4.35
+  ],
+  "rang": "#605f62",
+  "gadir": 0.46,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   640,
+   960
+  ],
+  "iz": "effcec64d1",
+  "kb": [
+   77,
+   16,
+   31
+  ],
+  "kech": "y"
+ },
+ "eshik": {
+  "olcham": [
+   2,
+   3
+  ],
+  "rang": "#472a17",
+  "gadir": 0.62,
+  "lavha": true,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   512,
+   768
+  ],
+  "iz": "7e45fbef4a",
+  "kb": [
+   37,
+   3,
+   13
+  ],
+  "kech": "y"
+ },
+ "gisht": {
+  "olcham": [
+   2,
+   2
+  ],
+  "rang": "#7b6e67",
+  "gadir": 0.91,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   512,
+   512
+  ],
+  "iz": "155bef85ef",
+  "kb": [
+   19,
+   5,
+   7
+  ]
+ },
+ "gisht-eski": {
+  "olcham": [
+   2,
+   2
+  ],
+  "rang": "#60554e",
+  "gadir": 0.91,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   512,
+   512
+  ],
+  "iz": "1c625b8c23",
+  "kb": [
+   21,
+   7,
+   7
+  ],
+  "kech": 1
+ },
+ "gumbaz-silliq": {
+  "olcham": [
+   2,
+   4
+  ],
+  "rang": "#12839b",
+  "gadir": 0.21,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   256,
+   768
+  ],
+  "iz": "999bc62d76",
+  "kb": [
+   3,
+   1,
+   1
+  ]
+ },
+ "hoshiya-belgi": {
+  "olcham": [
+   2.32,
+   0.66
+  ],
+  "rang": "#6c625d",
+  "gadir": 0.82,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   592,
+   168
+  ],
+  "iz": "09a68dc332",
+  "kb": [
+   13,
+   4,
+   6
+  ],
+  "kech": 1
+ },
+ "hoshiya-chorsu": {
+  "olcham": [
+   2.2,
+   0.67
+  ],
+  "rang": "#747571",
+  "gadir": 0.63,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   704,
+   216
+  ],
+  "iz": "6e73506f77",
+  "kb": [
+   26,
+   5,
+   11
+  ],
+  "kech": "y"
+ },
+ "hoshiya-iks": {
+  "olcham": [
+   1.25,
+   0.5
+  ],
+  "rang": "#625a56",
+  "gadir": 0.71,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   360,
+   144
+  ],
+  "iz": "d732ebe072",
+  "kb": [
+   7,
+   3,
+   3
+  ],
+  "kech": 1
+ },
+ "hoshiya-keng": {
+  "olcham": [
+   1.6,
+   1.6
+  ],
+  "rang": "#55566a",
+  "gadir": 0.25,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   640,
+   640
+  ],
+  "iz": "672a5c9bf0",
+  "kb": [
+   91,
+   6,
+   35
+  ]
+ },
+ "hoshiya-kufiy": {
+  "olcham": [
+   1.2,
+   1.1
+  ],
+  "rang": "#605957",
+  "gadir": 0.75,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   348,
+   320
+  ],
+  "iz": "8a744b0fae",
+  "kb": [
+   8,
+   4,
+   4
+  ],
+  "kech": "y"
+ },
+ "hoshiya-kufiy-och": {
+  "olcham": [
+   1.6,
+   2
+  ],
+  "rang": "#6b6d70",
+  "gadir": 0.64,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   360,
+   448
+  ],
+  "iz": "d83d2bba26",
+  "kb": [
+   32,
+   7,
+   12
+  ]
+ },
+ "hoshiya-kufiy-t": {
+  "olcham": [
+   1.84,
+   1.4
+  ],
+  "rang": "#5f574f",
+  "gadir": 0.65,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   500,
+   380
+  ],
+  "iz": "b3c7e752f3",
+  "kb": [
+   28,
+   6,
+   11
+  ],
+  "kech": "y"
+ },
+ "hoshiya-nishon": {
+  "olcham": [
+   3.1,
+   0.92
+  ],
+  "rang": "#6b6056",
+  "gadir": 0.71,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   892,
+   264
+  ],
+  "iz": "d0eacd452a",
+  "kb": [
+   42,
+   8,
+   16
+  ],
+  "kech": "y"
+ },
+ "hoshiya-romb": {
+  "olcham": [
+   0.71,
+   0.8519999999999999
+  ],
+  "rang": "#605f61",
+  "gadir": 0.6,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   284,
+   340
+  ],
+  "iz": "23676798bc",
+  "kb": [
+   25,
+   3,
+   8
+  ],
+  "kech": "y"
+ },
+ "hoshiya-rombcha": {
+  "olcham": [
+   1.2,
+   0.8
+  ],
+  "rang": "#5f5f61",
+  "gadir": 0.73,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   308,
+   204
+  ],
+  "iz": "01c7101878",
+  "kb": [
+   21,
+   5,
+   7
+  ],
+  "kech": "y"
+ },
+ "hoshiya-toqima": {
+  "olcham": [
+   1.2,
+   1.2
+  ],
+  "rang": "#786f6d",
+  "gadir": 0.76,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   308,
+   308
+  ],
+  "iz": "4d5d07d84f",
+  "kb": [
+   18,
+   5,
+   7
+  ],
+  "kech": "y"
+ },
+ "hoshiya-tor": {
+  "olcham": [
+   1,
+   0.5
+  ],
+  "rang": "#6c6f75",
+  "gadir": 0.26,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   512,
+   256
+  ],
+  "iz": "1cdc0dcb7e",
+  "kb": [
+   18,
+   2,
+   7
+  ]
+ },
+ "hoshiya-yulduz": {
+  "olcham": [
+   0.97,
+   0.5
+  ],
+  "rang": "#727071",
+  "gadir": 0.52,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   496,
+   256
+  ],
+  "iz": "b2a95bee40",
+  "kb": [
+   21,
+   3,
+   9
+  ],
+  "kech": 1
+ },
+ "hoshiya-zanjir": {
+  "olcham": [
+   2.24,
+   1
+  ],
+  "rang": "#706766",
+  "gadir": 0.82,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   572,
+   256
+  ],
+  "iz": "685a08ce09",
+  "kb": [
+   18,
+   5,
+   8
+  ],
+  "kech": "y"
+ },
+ "izora": {
+  "olcham": [
+   2,
+   1.6
+  ],
+  "rang": "#817f7e",
+  "gadir": 0.61,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   768,
+   616
+  ],
+  "iz": "bbc8b7b12a",
+  "kb": [
+   17,
+   7,
+   6
+  ]
+ },
+ "lavha-1": {
+  "olcham": [
+   2.4,
+   2.4
+  ],
+  "rang": "#5b5a5c",
+  "gadir": 0.67,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   512,
+   512
+  ],
+  "iz": "2181185ad6",
+  "kb": [
+   53,
+   14,
+   20
+  ]
+ },
+ "lavha-2": {
+  "olcham": [
+   2,
+   2
+  ],
+  "rang": "#635f60",
+  "gadir": 0.64,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   512,
+   512
+  ],
+  "iz": "78541723f6",
+  "kb": [
+   37,
+   9,
+   15
+  ]
+ },
+ "lavha-3": {
+  "olcham": [
+   3,
+   3.2
+  ],
+  "rang": "#5f5e5d",
+  "gadir": 0.63,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   600,
+   640
+  ],
+  "iz": "6363038128",
+  "kb": [
+   67,
+   12,
+   29
+  ],
+  "kech": 1
+ },
+ "lavha-4": {
+  "olcham": [
+   1.4,
+   2.4
+  ],
+  "rang": "#676665",
+  "gadir": 0.77,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   360,
+   616
+  ],
+  "iz": "4b6dbb44bb",
+  "kb": [
+   54,
+   16,
+   20
+  ],
+  "kech": "y"
+ },
+ "lavha-5": {
+  "olcham": [
+   1.44,
+   1.44
+  ],
+  "rang": "#5f5f65",
+  "gadir": 0.64,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   384,
+   384
+  ],
+  "iz": "def73ca143",
+  "kb": [
+   21,
+   6,
+   8
+  ],
+  "kech": 1
+ },
+ "lavha-6": {
+  "olcham": [
+   2.01,
+   2.36
+  ],
+  "rang": "#646865",
+  "gadir": 0.46,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   580,
+   680
+  ],
+  "iz": "6d92724c43",
+  "kb": [
+   53,
+   5,
+   19
+  ],
+  "kech": "y"
+ },
+ "lavha-7": {
+  "olcham": [
+   2.2,
+   2.3
+  ],
+  "rang": "#6c6a6f",
+  "gadir": 0.64,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   564,
+   588
+  ],
+  "iz": "500856555a",
+  "kb": [
+   38,
+   10,
+   18
+  ],
+  "kech": 1
+ },
+ "lavha-u1": {
+  "olcham": [
+   2.5,
+   2.2
+  ],
+  "rang": "#696c70",
+  "gadir": 0.72,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   540,
+   476
+  ],
+  "iz": "3e39cf7fd8",
+  "kb": [
+   43,
+   11,
+   17
+  ],
+  "kech": "y"
+ },
+ "lavha-u2": {
+  "olcham": [
+   2.5,
+   2.2
+  ],
+  "rang": "#6b6769",
+  "gadir": 0.76,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   540,
+   476
+  ],
+  "iz": "5bd7401cbc",
+  "kb": [
+   37,
+   10,
+   15
+  ],
+  "kech": "y"
+ },
+ "minora-tillakori": {
+  "olcham": [
+   2.4,
+   2.4
+  ],
+  "rang": "#7e7b71",
+  "gadir": 0.75,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   616,
+   616
+  ],
+  "iz": "59aafd4820",
+  "kb": [
+   56,
+   11,
+   22
+  ],
+  "kech": "y"
+ },
+ "minora-ulugbek": {
+  "olcham": [
+   2.6,
+   9
+  ],
+  "rang": "#6b6f70",
+  "gadir": 0.67,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   436,
+   1512
+  ],
+  "iz": "95cd98966d",
+  "kb": [
+   187,
+   27,
+   62
+  ],
+  "kech": "y"
+ },
+ "muqarnas": {
+  "olcham": [
+   2,
+   2
+  ],
+  "rang": "#75706b",
+  "gadir": 0.84,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   512,
+   512
+  ],
+  "iz": "0184de6623",
+  "kb": [
+   32,
+   4,
+   10
+  ],
+  "kech": "y"
+ },
+ "muqarnas-koshin": {
+  "olcham": [
+   2,
+   2
+  ],
+  "rang": "#3e4655",
+  "gadir": 0.25,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   512,
+   512
+  ],
+  "iz": "96dba01ab9",
+  "kb": [
+   23,
+   4,
+   8
+  ],
+  "kech": "y"
+ },
+ "panjara": {
+  "olcham": [
+   1,
+   0.8660254037844386
+  ],
+  "rang": "#4a4540",
+  "gadir": 0.88,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   384,
+   332
+  ],
+  "iz": "a3160e46e3",
+  "kb": [
+   13,
+   1,
+   5
+  ],
+  "kech": "y"
+ },
+ "qovurga": {
+  "olcham": [
+   4,
+   10
+  ],
+  "rang": "#45616f",
+  "gadir": 0.27,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   640,
+   1600
+  ],
+  "iz": "2d1b9278ff",
+  "kb": [
+   105,
+   5,
+   48
+  ]
+ },
+ "ravoq-ichi": {
+  "olcham": [
+   4,
+   4
+  ],
+  "rang": "#69625e",
+  "gadir": 0.74,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   768,
+   768
+  ],
+  "iz": "be09b93159",
+  "kb": [
+   115,
+   20,
+   46
+  ]
+ },
+ "ravoq-tillakori": {
+  "olcham": [
+   5.3,
+   9
+  ],
+  "rang": "#67554f",
+  "gadir": 0.31,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   1056,
+   1792
+  ],
+  "iz": "82378f355d",
+  "kb": [
+   247,
+   11,
+   104
+  ],
+  "kech": "y"
+ },
+ "ravoq-ulugbek": {
+  "olcham": [
+   4,
+   4
+  ],
+  "rang": "#786e68",
+  "gadir": 0.8,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   680,
+   680
+  ],
+  "iz": "b1d0e3ea9f",
+  "kb": [
+   109,
+   15,
+   38
+  ],
+  "kech": "y"
+ },
+ "ravoq-yon": {
+  "olcham": [
+   1.8,
+   1.8
+  ],
+  "rang": "#67696a",
+  "gadir": 0.64,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   468,
+   468
+  ],
+  "iz": "afb1193190",
+  "kb": [
+   45,
+   10,
+   18
+  ],
+  "kech": "y"
+ },
+ "timpan-hujra": {
+  "olcham": [
+   2.8,
+   2
+  ],
+  "rang": "#68685e",
+  "gadir": 0.25,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   704,
+   504
+  ],
+  "iz": "fee254c4fe",
+  "kb": [
+   95,
+   6,
+   37
+  ],
+  "kech": "y"
+ },
+ "timpan-sherdor": {
+  "olcham": [
+   8.73,
+   9.5
+  ],
+  "rang": "#58545e",
+  "gadir": 0.24,
+  "lavha": true,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   1536,
+   1672
+  ],
+  "iz": "9c4bf27a75",
+  "kb": [
+   760,
+   11,
+   205
+  ]
+ },
+ "timpan-tillakori": {
+  "olcham": [
+   7.06,
+   9.88
+  ],
+  "rang": "#444f50",
+  "gadir": 0.24,
+  "lavha": true,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   1152,
+   1616
+  ],
+  "iz": "053a7235b9",
+  "kb": [
+   228,
+   8,
+   82
+  ]
+ },
+ "timpan-ulugbek": {
+  "olcham": [
+   8.72,
+   10.55
+  ],
+  "rang": "#53525b",
+  "gadir": 0.33,
+  "lavha": true,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   1408,
+   1704
+  ],
+  "iz": "f8cfd5ece9",
+  "kb": [
+   250,
+   13,
+   90
+  ]
+ },
+ "ustun-burama": {
+  "olcham": [
+   1.4,
+   1.4
+  ],
+  "rang": "#646566",
+  "gadir": 0.72,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   408,
+   408
+  ],
+  "iz": "484bac8b51",
+  "kb": [
+   31,
+   10,
+   12
+  ],
+  "kech": "y"
+ },
+ "ustun-gulli": {
+  "olcham": [
+   0.94,
+   0.94
+  ],
+  "rang": "#877c73",
+  "gadir": 0.68,
+  "rasm": 1,
+  "relyef": 1,
+  "yengil": 1,
+  "px": [
+   384,
+   384
+  ],
+  "iz": "6907df8a5e",
+  "kb": [
+   29,
+   4,
+   11
+  ],
+  "kech": "y"
+ }
+}
