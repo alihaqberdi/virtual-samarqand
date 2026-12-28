@@ -36,9 +36,12 @@ function bezakQur(Q, w, T, { r, old, qavat, H, panel = 0, uzoq = false }) {
 // bezak: true bo'lsa ko'p qavatli uylarga balkon va konditsioner qo'shiladi
 // b.kassa: yodgorlik oldidagi kichik bino, tasodifiy rang va eskirish o'rniga toza g'isht devor, jigarrang rom, eshik va tom, panjarasiz
 // zina(x, y): eshik oldidagi yerning balandligi (yer) va pastki pog'onaga joy bor-yo'qligi (keng); qiyalikda baland qolgan eshikning zinasi yergacha tushadi
-export function uylarAvto({ binolar, M, yoq, zamin, KATAK = 80, bezak = false, zina = null }) {
+// uylarAvto: birdan; uylarAvto.bol(soz, nafas): xuddi shu, har uydan keyin nafas() (ochilishda sahifa qotmasin)
+export function uylarAvto(soz) { const g = uylarQ(soz); for (; ;) { const r = g.next(); if (r.done) return r.value; } }
+uylarAvto.bol = async (soz, nafas) => { const g = uylarQ(soz); for (; ;) { const r = g.next(); if (r.done) return r.value; await nafas(); } };
+function* uylarQ({ binolar, M, yoq, zamin, KATAK = 80, bezak = false, zina = null }) {
   const G = new THREE.Group(), K = new Map(); G.name = 'uylar avto'; G.userData.son = 0;
-  for (const b of binolar) {
+  for (const b of binolar) { yield;
     const r = tasodif(b.idx * 7919 + 13), p = tozala(b.pts), n = p.length; if (n < 3) continue;
     const kn = Math.floor(b.cx / KATAK) + '|' + Math.floor(b.cy / KATAK); if (!K.has(kn)) K.set(kn, new Quruvchi()); const Q = K.get(kn);
     const kichik = Math.min(b.obb.w, b.obb.d), kas = !!b.kassa, H = b.h > 0 ? b.h : b.lv > 1 ? b.lv * 3.1 + 0.6 : kas ? 3.0 + r() * 0.2 : b.area < 45 ? 2.6 + r() * 0.5 : b.area < 140 || b.lv === 1 ? 3.2 + r() * 0.6 : r() < 0.22 ? 6.4 + r() * 0.5 : 3.4 + r() * 0.7;
@@ -67,7 +70,7 @@ export function uylarAvto({ binolar, M, yoq, zamin, KATAK = 80, bezak = false, z
     const ich = (b.holes || []).map(tozala).filter(h => h.length > 2), hamma = p.concat(...ich), v2 = a => a.map(q => new THREE.Vector2(q[0], q[1])); for (const h of ich) h.forEach((A, i) => devor(Q, A, h[(i + 1) % h.length], H + 0.42, { teshik: [], rang, id: (id + i * 0.271) % 1, past, usti: [0.03, 0.08] }));      // ichki hovli devorlari
     for (const f of THREE.ShapeUtils.triangulateShape(v2(p), ich.map(v2))) { let [A, B, C] = f.map(i => hamma[i]); if ((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]) < 0) [B, C] = [C, B]; const P = q => new THREE.Vector3(q[0], past + H, -q[1]); Q.tort('beton', [P(A), P(B), P(C), P(C)], [A, B, C, C], [0.62, 0.59, 0.54], [id, 0], new THREE.Vector3(0, 1, 0)); }
   }
-  for (const Q of K.values()) { const g = Q.yasa(M); G.add(...g.children); }
+  for (const Q of K.values()) { yield; const g = Q.yasa(M); G.add(...g.children); }
   return G;
 }
 

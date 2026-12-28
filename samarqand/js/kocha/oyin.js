@@ -11,7 +11,9 @@ import { Soyalar } from './soya.js';
 import { Tasvir, SOZ } from './tasvir.js';
 import { naqshChiz } from './naqsh.js';
 import { kochaQur } from './halqa.js';
-import { Yigish, OCHIL, nafas as navbat, nafasKerak, kerakmi, oxirgiQoy } from './ochil.js';
+import { Yigish, OCHIL, nafas as navbat, nafasKerak, kerakmi, oxirgiQoy, kadrKuzat, turganda, yurishYoz } from './ochil.js';
+import { joyQuruvchi } from './joy.js';
+import { yolRasmi, yolOldin } from './naqsh-rasm.js';
 import { VAQTLAR, boshVaqt, soatdan } from './vaqt.js'; import * as vaqtModul from './vaqt.js';
 
 const { U, OQ, ulash } = yadro, V3 = (x, y, z) => new THREE.Vector3(x, y, z), KATAK = 128;
@@ -35,6 +37,7 @@ export async function shaharQur({ canvas, SIFAT = {}, KAMERA, kunVaqti = 15, bos
   // Sahna o'zgarmas (birlik) matritsali: shundagina turg'un ko'cha har kadrda qayta hisoblanmaydi. O'yinning narsalarini chiz() o'zi yangilaydi
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(KAMERA.burchak, 16 / 9, KAMERA.yaqin, KAMERA.uzoq); scene.matrixAutoUpdate = scene.matrixWorldAutoUpdate = false;
 
+  if (par.get('yolrasm') !== '0') yolOldin().catch(() => {});
   // ---------- ochilish (ochil.js): shaderlar shahar qurilguncha fonda yig'iladi ----------
   // Dastur kaliti yorug'lik soniga va atrof aksining bor-yo'qligiga bog'liq: quyosh va (hozircha bo'sh) aks shu yerda, haqiqiysi osmonQoy da. O'lchami bir xil, shuning uchun dastur ikkinchi marta yig'ilmaydi
   const osmon = new Osmon(renderer), soya = new Soyalar(renderer), tasvir = new Tasvir(renderer, 16, 16), yig = new Yigish({ renderer, scene, camera, rt: tasvir.hdr }); scene.add(osmon.mesh, osmon.nur, osmon.nur.target); const osmonIsh = [];
@@ -43,7 +46,7 @@ export async function shaharQur({ canvas, SIFAT = {}, KAMERA, kunVaqti = 15, bos
   // Atrof yorug'ligini o'lchaydigan yuza (yorugOlch) ham oldindan: birinchi kadrda yig'ilsa, 1,8 s to'xtatardi. Boshlang'ich mashinaning bo'yog'i shahar qurilguncha yig'iladi, qolgan mashinalarning oynasi (1,5 s dan) parda ochilgandan keyin
   { const g = new THREE.BufferGeometry(); for (const n of ['position', 'normal']) g.setAttribute(n, new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3)); const om = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }), s = new THREE.Scene(); om.defines.TUNSIZ = ''; s.environment = scene.environment; yig.ekran(new THREE.Mesh(g, om), tasvir.hdr, false, s); }
   const boyoqVada = fetch(new URL('./papka.txt', import.meta.url), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => t.includes('"mashina-boyoq.js"') ? import('./mashina-boyoq.js') : null).catch(x => { console.warn("mashina bo'yog'i yuklanmadi", x); return null; });
-  const bosh1 = boshMashina || par.get('mashina') || BOSH_MASHINA, boyoqOldin = (mod, T, kalit) => { const B = mod && mod.boyoqYasa && mod.boyoqYasa({ T, kalit }), M = B && B.M; if (!M) return; const oz = kalit === bosh1; for (const n of oz ? ['tirqish', 'kulrang', 'belgi', 'raqam'] : ['oyna', 'tirqish', 'kulrang', 'belgi', 'raqam']) if (M[n]) yig.zaxira(M[n], M.qora); if (oz) for (const n of ['oyna', 'kuzov_rang', 'chiroq_old', 'qora', 'disk', 'shina', 'tirqish']) if (M[n]) yig.mat(M[n]); };
+  const bosh1 = boshMashina || par.get('mashina') || BOSH_MASHINA, boyoqOldin = (mod, T, kalit) => { const B = mod && mod.boyoqYasa && mod.boyoqYasa({ T, kalit }), M = B && B.M; if (!M) return; const oz = kalit === bosh1; for (const n of ['oyna', 'tirqish', 'kulrang', 'belgi', 'raqam', 'shina']) if (M[n]) yig.zaxira(M[n], M.qora); if (oz) for (const n of ['kuzov_rang', 'chiroq_old', 'qora', 'disk', 'oyna']) if (M[n]) yig.mat(M[n]); };
   const erta = T => { boyoqVada.then(mod => { for (const k of [bosh1, 'damas', 'matiz', 'nexia1', 'nexia2'].filter((v, i, a) => a.indexOf(v) === i)) if (mod && mod.MASH && mod.MASH[k]) boyoqOldin(mod, T, k); }); };
 
   const Q = await kochaQur({ renderer, scene, par, nafas, yig, erta, bosqich: belgila, son, toSiq: TOSIQ, chiqish: CHIQISH, bosh: BOSH, devorsiz: DEVORSIZ }), { kocha: ko, eski, yer, yol, eni, W_, T, M, env, dar, ot, tikQ, yerQ, qiyalik } = Q;
@@ -120,26 +123,27 @@ export async function shaharQur({ canvas, SIFAT = {}, KAMERA, kunVaqti = 15, bos
     for (const l of Q.lamps) if (!yol.yaqin(l.x, l.y, 40) && !(Q.reg && Q.reg.ichida(l.x, l.y))) chiroqlar.push([l.x, heightAt(l.x, l.y) + 8, -l.y, 0.8]); }
   // Manbasi ko'rinmaydigan yumshoq nur (faqat yer va devorda, [x, y, kuchi, radiusi]): Registon maydoniga yoritilgan peshtoqlardan qaytgani va ko'chada eng yaqin chirog'i 27 m dan narida qolgan oraliqlar (hovlilarning nuri): tunda yo'l qop-qora bo'lib qolmasin
   const keng = Q.reg ? [[6.5, -14, 0.34, 42], [6.5, 14, 0.20, 26]] : []; for (let s = 0, oxiri = -99; s < Q.LU; s += 4) { const j = yol.joy(s, 0); if (s - oxiri < 26 || (Q.reg && Q.reg.ichida(j.x, j.y)) || chiroqlar.some(c => Math.hypot(c[0] - j.x, c[2] + j.y) < 27)) continue; oxiri = s; keng.push([j.x, j.y, 0.42, 15]); } son.kengNur = keng.length;
-  let isitN = -1, isitK = 0;      // T ning 18 ta oraliq holati: isitN-si chiziladi (-1: hech biri)
+  let isitN = -1, isitK = 0; const isitKut = () => OCHIL.yuradi && !(son.vaqtIsitMs < 16);     // T ning 18 ta oraliq holati: isitN-si chiziladi (-1: hech biri). Bir qadami noutbukning ichki videokartasida 160-200 ms: yurayotganda faqat 16 ms dan qisqa bo'lsa davom etadi, bo'lmasa mashina turganda. 100 ms dan uzun bo'lsa, haydash boshlangach isitilmaydi: foydasidan zarari ko'p
   const almash = almashQur({ renderer, scene, camera, osmon, M, env, SOZ, kub, kk, ak, dar, oyinniki, aksJoyi, yorug, yarimShar, yorugOlch, chiroqlar, quti: { x: BOUNDS.minX, y: BOUNDS.minY, en: WIDTH, boy: DEPTH }, bal: heightAt, son, isitKadr: () => { if (isitN < 0 || isitK++ !== isitN) return; if (pre.length) { tasvir.qattiq = pre; tasvir.chiz(scene, camera, 0); } }, keng }); turgun.add(almash.halqa);
   // t: nom ('kun', 'shom', 'tun', 'oltin') yoki soat. Ochilishdagi vaqtni boshVaqt (vaqt.js) tanlaydi, shuning uchun o'yinning birinchi vaqtQoy(soat) chaqirig'i (asosiy.js) manzilda soat yozilgandagina hisobga olinadi
   let vaqtSoni = 0; const vaqtNomi = t => typeof t === 'string' && VAQTLAR[t] ? t : !isFinite(+t) || (vaqtSoni++ === 0 && !isFinite(parseFloat(par.get('vaqt')))) ? almash.istak() : soatdan(+t);
   function osmonQoy(nom) { nomV = nom; D = VAQTLAR[nom]; osmon.qoy(D); osmon.aksOsmon(scene); almash.boshla(nom); yorug.quyosh.setRGB(...osmon.quyosh, THREE.LinearSRGBColorSpace); hammasi = true; }
   const vaqtQoy = (t, darrov = true) => { const n = vaqtNomi(t); if (n !== almash.istak() || (darrov && almash.band())) { if (darrov || !almash.sora(n)) { osmonQoy(n); hammasi = true; } } if (darrov) hammasi = true; };      // darrov = false: yurib turganda silliq (T tugmasi)
   // hamma turg'un xarita va aks bir kadrda (ochilishda, mashina uzoqqa ko'chirilganda, kun vaqti almashganda)
-  function yangilaHamma() {
-    hammasi = false; almash.uzil(); nomV = almash.nom(); D = VAQTLAR[nomV]; soya.masofa(null, 0, true); for (const nom in SQ) { sj[nom] = null; soyaChiz(nom); } mashSoya(); dar.yangila(camera, true); const m = aksJoyi(), rt = osmon.aksKocha(scene, m, oyinniki()); if (ak.rt) ak.rt.dispose(); ak.rt = rt; ak.qadam = -1; ak.x = m.x; ak.z = m.z; scene.environment = rt.texture; if (osmon.aks) { osmon.aks.dispose(); osmon.aks = null; } yorugOlch(); }
+  // joy: faqat mashina ko'chgan (vaqt o'zgarmagan). Soyalar shu kadrda, aks esa keyingi kadrlarda bittadan yuzi bilan: aks va yorug'lik o'lchovi (videokartani kutadi) bu kadrni 230 ms ga cho'zardi
+  function yangilaHamma(joy = false) {
+    hammasi = false; almash.uzil(); nomV = almash.nom(); D = VAQTLAR[nomV]; soya.masofa(null, 0, true); for (const nom in SQ) { sj[nom] = null; soyaChiz(nom); } mashSoya(); if (joy && ak.rt) { ak.qadam = -1; ak.x = 1e9; return; } dar.yangila(camera, true); const m = aksJoyi(), rt = osmon.aksKocha(scene, m, oyinniki()); if (ak.rt) ak.rt.dispose(); ak.rt = rt; ak.qadam = -1; ak.x = m.x; ak.z = m.z; scene.environment = rt.texture; if (osmon.aks) { osmon.aks.dispose(); osmon.aks = null; } yorugOlch(); }
 
   // ---------- kadr ----------
   function olcham(w, h) { const k = par.has('olcham') ? 1 : Math.min(1, Math.sqrt(2.3e6 / Math.max(1, w * h))); w0 = Math.max(16, Math.round(w * k)); h0 = Math.max(16, Math.round(h * k)); renderer.setSize(w0, h0, false); camera.aspect = w0 / h0; camera.updateProjectionMatrix(); tasvir.olcham(w0, h0); }
-  let otOldin = 0, otVaqt = 0, isitildi = par.get('isit') === '0';
+  const yurJoy = [0, 0]; let yurdi = false, otOldin = 0, otVaqt = 0, isitildi = par.get('isit') === '0';
   function chiz() {
-    const dt = kdt; kdt = 0; vaqt += dt; renderer.info.reset(); mashinaTop(); camera.updateMatrixWorld(); narsalar(); mashQoy(); yonOl();
+    const dt = kdt; kdt = 0; vaqt += dt; if (mash && mash.guruh && dt > 0) { const p = mash.guruh.position; const yurish = Math.hypot(p.x - yurJoy[0], p.z - yurJoy[1]) / dt > 0.7; if (yurish && qolganV) yurdi = true; yurishYoz(yurish || camera.position.distanceTo(eskiK) / dt > 2.5); yurJoy[0] = p.x; yurJoy[1] = p.z; } renderer.info.reset(); mashinaTop(); camera.updateMatrixWorld(); narsalar(); mashQoy(); yonOl();
     if (otIz !== otOldin && vaqt - otVaqt > 0.12) { otOldin = otIz; otVaqt = vaqt; eskirgan.add('yaqin'); eskirgan.add('orta'); }      // o'yinning turgan narsasi qimirladi (konus urildi, mashina qatori yo'qoldi): soyasi ham
     const y = camera.position.distanceTo(eskiK); eskiK.copy(camera.position);
-    if (hammasi || y > 14) yangilaHamma(); else { soya.masofa(dt, dt > 0 ? Math.min(70, y / dt) : 0, true); almash.kadr(dt); nomV = almash.nom(); if (!soyaYangila() && !almash.band()) aksYangila(); }
+    if (hammasi || y > 14) yangilaHamma(!hammasi); else { soya.masofa(dt, dt > 0 ? Math.min(70, y / dt) : 0, true); almash.kadr(dt); nomV = almash.nom(); if (!soyaYangila() && !almash.band()) aksYangila(); }
     dar.uPiksel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / h0; dar.yangila(camera); ot.yangila(camera.position); U.uVaqt.value = vaqt; mashSoya();
-    if (isitN >= 0 && !almash.band()) { isitK = 0; almash.isit(); isitN = isitN < 17 ? isitN + 1 : -1; if (isitN < 0) isitildi = true; }      // shu kadrning o'zi ustidan chiziladi: ekranda boshqa rang ko'rinmaydi
+    if (isitN >= 0 && !almash.band() && !isitKut()) { isitK = 0; almash.isit(); isitN = isitN < 17 && !(yurdi && son.vaqtIsitMs > 100) ? isitN + 1 : -1; if (isitN < 0) isitildi = true; }      // shu kadrning o'zi ustidan chiziladi: ekranda boshqa rang ko'rinmaydi
     tasvir.qattiq = pre; tasvir.chiz(scene, camera, vaqt);
   }
 
@@ -148,12 +152,18 @@ export async function shaharQur({ canvas, SIFAT = {}, KAMERA, kunVaqti = 15, bos
   if (par.get('saqla') !== '1') { const bosh = function () { this.array = null; }; for (const g of [ko, eski]) g.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; const G = o.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); for (const k in G.attributes) { const a = G.attributes[k]; if (a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute) return; } for (const k in G.attributes) G.attributes[k].onUpload(bosh); if (G.index) G.index.onUpload(bosh); }); }
   // ---------- dasturlar (shader) oldindan yig'iladi: qaysi rasmga chizilsa, o'shanga ----------
   await nafas("Yorug'lik hisoblanmoqda…", 0.74); await yig.kut(osmonIsh); belgila('osmon kutildi'); osmonQoy(boshVaqt(par)); belgila('osmon');
+  let naqshBoldi = false;
+  // Yo'l naqshi pardadan oldin, tayyor rasmdan (ikki yengil shader): birinchi kadrdayoq yo'l silliq jigarrang ko'rinmaydi. Rasmi bo'lmasa, parda ochilgach shader bilan chiziladi
+  const NQ = []; let yolBor = false; const naqshRoyxat = () => { if (NQ.length || naqshBoldi || !Q.naqshIsh.length) return; NQ.dis = THREE.Material.prototype.dispose; for (const o of Q.naqshIsh) o.material.dispose = () => {}; naqshChiz({ rt: null, setRenderTarget(t) { this.rt = t; }, render(m, k) { NQ.push([this.rt, m, k]); } }); };
+  NQ.chiz = async L => { const G = L.map(i => NQ[i]).filter(Boolean); await yig.kut(G.map(q => yig.ekran(q[1], yig.rt)), 30); for (const [rt, m, k] of G) { renderer.setRenderTarget(rt); renderer.render(m, k); renderer.setRenderTarget(null); await navbat(); } for (const [rt, m] of G) { NQ.dis.call(m.material); if (!rt.texture.name) rt.dispose(); } };
+  const yolNaqsh = async () => { naqshRoyxat(); if (!NQ.length || par.get('yolrasm') === '0') return; const yR = await yolRasmi(Q.naqshIsh[15].material, Q.naqshIsh[16].material).catch(x => { console.warn("yo'l naqshining rasmi olinmadi, shader bilan chiziladi:", x); return null; });
+    if (yR) { for (const t of yR.rasmlar) { renderer.initTexture(t); await navbat(); } for (const [i, e] of [[15, yR.A], [16, yR.B]]) { const x = yig.ekran(e.mesh, yig.rt); await yig.kut([x], 30); renderer.setRenderTarget(NQ[i][0]); renderer.render(e.mesh, NQ[i][2]); renderer.setRenderTarget(null); NQ.dis.call(NQ[i][1].material); await navbat(); } yR.tashla(); } yolBor = !!yR; };
   const yur = setInterval(() => nafas("Yorug'lik hisoblanmoqda…", 0.74 + 0.15 * yig.foiz), 160);      // chiziqcha tayyor dasturlar ulushidan yuradi
-  try { const [a, b] = tasvir.bosqichlar(); for (const o of a) yig.ekran(o, tasvir.ldr); for (const o of b) yig.ekran(o, null); yig.qosh(scene); await yig.kut(); belgila('dasturlar'); if (Q.naqshBirinchi) await Q.naqshBirinchi; belgila('naqsh rasmlari'); } finally { clearInterval(yur); }
+  try { const [a, b] = tasvir.bosqichlar(); for (const o of a) yig.ekran(o, tasvir.ldr); for (const o of b) yig.ekran(o, null); yig.qosh(scene); await yig.kut(); belgila('dasturlar'); await yolNaqsh(); belgila("yo'l naqshi"); if (Q.naqshBirinchi) await Q.naqshBirinchi; belgila('naqsh rasmlari'); } finally { clearInterval(yur); }
   // eski shaharning rasmlari (canvas) videokartaga ko'chiriladi va bu yerdagi nusxasi bo'shatiladi. Bitta canvas dan bir necha rasm olingan bo'lishi mumkin: avval hammasi ko'chadi
   if (par.get('saqla') !== '1') { const C = new Map(), ol = t => { if (t && t.isTexture && t.image && t.image.getContext && t.version > 0) C.set(t, t.image); }; for (const g of [ko, eski]) g.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) { for (const k in m) ol(m[k]); const u = renderer.properties.get(m).uniforms; for (const k in u || {}) ol(u[k] && u[k].value); } }); for (const t of C.keys()) { renderer.initTexture(t); await navbat(); } const c = new Set(C.values()); son.rasmMB = Math.round([...c].reduce((a, q) => a + q.width * q.height * 4, 0) / 1048576); for (const q of c) q.width = q.height = 0; belgila('rasmlar'); }
   // o'yin keyin o'zi chaqiradigan compile ham shu rasmga mo'ljallanadi, aks holda hamma dastur ikkinchi marta (ekran uchun) yig'ilardi
-  yig.toxta = true; son.ochil = { ...OCHIL.son, birdan: yig.birdan, vaqt: yig.vaqt };
+  yig.toxta = true; if (window.__kadr) window.__kadr.ochil = [belgi, yig.vaqt]; son.ochil = { ...OCHIL.son, birdan: yig.birdan, vaqt: yig.vaqt };
   { const asl = renderer.compile; renderer.compile = function (s, k, t) { narsalar(); const e = renderer.getRenderTarget(); renderer.setRenderTarget(tasvir.hdr); try { return asl.call(renderer, s, k, t); } finally { renderer.setRenderTarget(e); } }; }
 
   // ---------- kelishuv ----------
@@ -183,22 +193,35 @@ export async function shaharQur({ canvas, SIFAT = {}, KAMERA, kunVaqti = 15, bos
     son, yuklanish: belgi, ichki: { Q, osmon, soya, tasvir, dar, ot, sj, ak, eskirgan, pre: () => pre, Ot, Oj, Mq, Mo, holat: () => ({ vaqt: nomV, w: w0, h: h0 }) },
   };
   // ---------- parda ochilgandan keyin: shaderi va shakli bittadan, haydash ustidan. Tartibi: uzoqdagi yodgorlik (to'siq, yo'lda), daraxt, naqsh rasmi, o't, T ning isitilishi ----------
-  let naqshBoldi = false, qolganV = null, qolganF = Q.kech.length || Q.otQur ? 0 : 1; const qolganIz = [];
+  // ---------- yangi joylar: yaqinlashganda, bo'sh turganda esa eng yaqinidan (joy.js) ----------
+  const joyIsh = joyQuruvchi(Q.joylar, { renderer, xom: Q.xom, asl: Q.asl, par, ulash, havo: yadro.HAVO_GLSL, heightAt, yodgor: Q.yodgor, uLed: M._u.uLed, yig, nafas: async majbur => { if (majbur || kerakmi()) await navbat(); },
+    qoshYashirin(g) { eski.add(g); }, xotiraBosh(g) { if (par.get('saqla') === '1') return; const b = function () { this.array = null; }; g.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; const G = o.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); for (const k in G.attributes) { const a = G.attributes[k]; if (a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || a.usage !== THREE.StaticDrawUsage) return; } for (const k in G.attributes) G.attributes[k].onUpload(b); if (G.index) G.index.onUpload(b); }); },
+    almash(g, eskilar) { for (const e of eskilar) { e.traverse(o => { o.userData.olindi = true; const i = eskiQ.indexOf(o); if (i >= 0) eskiQ.splice(i, 1); const j = ingichka.indexOf(o); if (j >= 0) ingichka.splice(j, 1); }); e.removeFromParent(); e.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+      g.visible = true; g.traverse(o => { o.userData.kechroq = false; if (o.isMesh && !o.material.transparent) (o.userData.soyaMat ? ingichka : eskiQ).push(o); }); asosYangila(); for (const n in SQ) eskirgan.add(n); ak.x = 1e9; } });
+  const joyKuzat = async joy => { if (!joyIsh.J.length) return; let turgan = 0; while (joyIsh.J.some(j => j.holat === 'kutadi')) { await new Promise(h => setTimeout(h, 400)); turgan = OCHIL.yuradi ? 0 : turgan + 1; if (!await joyIsh.yaqini(joy()) && turgan > 6 && qolganF >= 1) await joyIsh.bosh(joy()); } };
+  let qolganV = null, qolganF = Q.kech.length || Q.otQur ? 0 : 1; const qolganIz = [];
   async function qolganIsh(joy) {
-    const t0 = performance.now(), belgi2 = n => qolganIz.push([n, Math.round(performance.now() - t0)]); OCHIL.kadrli = true; OCHIL.bolak = 7; OCHIL.birdan = [1, 1]; yig.birdan = 1; yig.toxta = false; yig.chiroq = null; oxirgiQoy();
-    for (const X of [...yig.zax.keys()]) if (X.name === 'oyna') { await yig.qaytar(X); await navbat(); } belgi2('mashina oynalari');      // qolgan uch mashina boshlanish ekranida turibdi: birinchi shular
-    if (!naqshBoldi) { naqshBoldi = true; const I = Q.naqshIsh, X = I.map(o => yig.ekran(o, yig.rt)); await yig.kut(X, 30); const D = [], dis = THREE.Material.prototype.dispose; for (const o of I) o.material.dispose = () => {}; naqshChiz({ rt: null, setRenderTarget(t) { this.rt = t; }, render(m, k) { D.push([this.rt, m, k]); } }); for (const [rt, m, k] of D) { renderer.setRenderTarget(rt); renderer.render(m, k); renderer.setRenderTarget(null); await navbat(); } for (const [rt, m] of D) { dis.call(m.material); if (!rt.texture.name) rt.dispose(); } } qolganF = 0.1; belgi2('naqshlar');
+    if (window.__kadr && window.__kadr.ochil) window.__kadr.ochil.push(qolganIz); const t0 = performance.now(), belgi2 = n => qolganIz.push([n, Math.round(performance.now() - t0)]); OCHIL.kadrli = true; kadrKuzat(); OCHIL.bolak = 7; OCHIL.birdan = [1, 1]; yig.birdan = 1; yig.toxta = false; yig.chiroq = null; oxirgiQoy();
+    // yo'l naqshi birinchi (poygani darrov boshlagan odam uni ko'radi), keyin mashinalarning oynasi, keyin devor va qolgan naqshlar
+    // To'sig'i bor yodgorlik ko'rinmay turmasin: 450 m ga yaqinlashsa, navbatdan oldin, haydash ustidan ham yig'iladi. Yangi joylar ham shunday (joyKuzat)
+    const yodKuzat = async () => { const qoldi = () => Q.kech.filter(o => o.userData.kechroq && o.userData.joy && !o.userData.olindi); while (qoldi().length) { await new Promise(h => setTimeout(h, 500)); const p = joy(), L = qoldi().filter(o => Math.hypot(o.userData.joy[0] - p[0], o.userData.joy[1] - p[1]) - o.userData.joy[2] < 450); if (!L.length) continue; yig.shoshilinch++; try { const n = yig.q.length; for (const o of L) yig.qosh(o, { hammasi: true, avval: true }); await yig.kut(yig.q.slice(0, yig.q.length - n), 60); } finally { yig.shoshilinch--; } for (const o of L) { o.userData.kechroq = false; o.visible = true; } eskirgan.add('uzoq'); eskirgan.add('orta'); } };
+    yodKuzat().catch(x => console.error('yodgorliklar:', x)); joyKuzat(joy).catch(x => console.error('joylar:', x));
+    if (!naqshBoldi) { naqshRoyxat(); await NQ.chiz(yolBor ? [0, 1, 2] : [15, 16, 0, 1, 2]); belgi2("yo'l naqshi"); }
+    for (const X of [...yig.zax.keys()]) if (X.name === 'oyna') { await yig.qaytar(X); await navbat(); } belgi2('mashina oynalari'); if (!isitildi) { isitN = 0; const t1 = performance.now(); while (isitN >= 0 && performance.now() - t1 < 8000 && !isitKut()) await navbat(); } belgi2('T');      // T ning oraliq holatlari erta isitiladi: ungacha bosilsa, birinchi almashish 0,3-0,5 s to'xtaydi
+         // qolgan uch mashina boshlanish ekranida turibdi: birinchi shular
+    if (!naqshBoldi) { naqshBoldi = true; for (const L of [[3, 4, 5], [9, 10, 11], [6, 7, 8], [12, 13, 14], NQ.map((q, i) => i).filter(i => i > 16)]) await NQ.chiz(L); } qolganF = 0.1; belgi2('naqshlar');
     for (const X of [...yig.zax.keys()]) { await yig.qaytar(X); await navbat(); } qolganF = 0.2; belgi2('zaxiralar');
     const yigib = async (o, soz) => { yig.qosh(o, { hammasi: true, ...soz }); await yig.kut(null, 20); }, och = o => { o.userData.kechroq = false; };
     const dan = o => { const p = joy(), j = o.userData.joy; return j ? Math.hypot(j[0] - p[0], j[1] - p[1]) - j[2] : 1e9; };
-    const K = Q.kech.slice(), n0 = K.length; while (K.length) { K.sort((a, b) => dan(a) - dan(b)); const o = K.shift(); await yigib(o); och(o); o.visible = true; qolganF = 0.2 + 0.1 * (1 - K.length / Math.max(1, n0)); if (kerakmi()) await navbat(); } if (n0) { eskirgan.add('uzoq'); eskirgan.add('orta'); } belgi2('yodgorlik');
+    const K = Q.kech.filter(o => !o.userData.olindi), n0 = K.length; while (K.length) { K.sort((a, b) => dan(a) - dan(b)); const o = K.shift(); if (o.userData.olindi || !o.userData.kechroq) continue; const shosh = dan(o) < 600 ? 1 : 0; yig.shoshilinch += shosh; try { await yigib(o); } finally { yig.shoshilinch -= shosh; } och(o); o.visible = true; qolganF = 0.2 + 0.1 * (1 - K.length / Math.max(1, n0)); if (kerakmi()) await navbat(); } if (n0) { eskirgan.add('uzoq'); eskirgan.add('orta'); } belgi2('yodgorlik');
     // ko'rinishlar almashganda ikkalasi birga turadi: o'z shaderi bor
     for (const m of [dar.yO, dar.nO, dar.bO]) yig.mat(m, true); await yig.kut(null, 20); dar.guruh.traverse(och); dar.otish = true; qolganF = 0.4; belgi2("daraxt o'tishi");
-    const lod0 = dar.engKichik; if (lod0 > 0) { const tojA = {}; for (const n of Q.tojlar.keys()) { tojA[n] = Q.tojOl(n.slice(0, -1), +n.slice(-1)); await nafasKerak(); } son.toj = tojA; await dar.tayyorla(nafasKerak, par.get('saqla') !== '1', [1, 0]); asosYangila(); eskirgan.add('yaqin'); for (const n in tojA) { const T0 = Q.TOJ[n]; if (T0 && T0.some((v, i) => Math.abs(v - tojA[n][i]) > 1e-6)) console.warn('halqa.js, TOJ eskirgan: ' + n); } } qolganF = 0.6; belgi2('daraxt yaqini');
+    const lod0 = dar.engKichik; if (lod0 > 0) { const tojA = {}; for (const n of Q.tojlar.keys()) { await dar.andozaBol(n.slice(0, -1), +n.slice(-1), 0, nafasKerak); tojA[n] = Q.tojOl(n.slice(0, -1), +n.slice(-1)); await navbat(); } son.toj = tojA; await dar.tayyorla(nafasKerak, par.get('saqla') !== '1', [1, 0]); asosYangila(); eskirgan.add('yaqin'); for (const n in tojA) { const T0 = Q.TOJ[n]; if (T0 && T0.some((v, i) => Math.abs(v - tojA[n][i]) > 1e-6)) console.warn('halqa.js, TOJ eskirgan: ' + n); } } qolganF = 0.6; belgi2('daraxt yaqini');
     if (Q.naqshQolgani) await Q.naqshQolgani(); qolganF = 0.75; belgi2('naqsh rasmlari');
     if (Q.otQur) { await Q.otQur(); for (const m of [ot.otM, ot.bargM]) yig.mat(m, true); for (const m of [ot.otS, ot.bargS]) yig.ekran(new THREE.InstancedMesh(ot.guruh.children[0] ? ot.guruh.children[0].geometry : new THREE.BufferGeometry(), m, 1), null); await yig.kut(null, 20); ot.osish = 0; och(ot.guruh); ot.guruh.visible = true; const t1 = performance.now(); while (ot.osish < 1) { await navbat(); ot.osish = Math.min(1, (performance.now() - t1) / 2500); } eskirgan.add('yaqin'); } qolganF = 0.95; belgi2("o't");
-    if (!isitildi) { isitN = 0; const t1 = performance.now(); while (isitN >= 0 && performance.now() - t1 < 8000) await navbat(); } belgi2('T');
-    yig.toxta = true; son.qolgan = qolganIz; son.ochil.vaqt = yig.vaqt; qolganF = 1;
+
+    son.kuchsiz = OCHIL.kuchsiz;
+    son.qolgan = qolganIz; son.ochil.vaqt = yig.vaqt; qolganF = 1;
   }
   Object.assign(kocha, { qolgani(joy = () => { const g = mash && mash.guruh, p = g ? g.position : camera.position; return [p.x, -p.z]; }) { return qolganV || (qolganV = qolganIsh(joy).catch(x => { console.error('kocha.qolgani:', x); qolganF = 1; })); }, qolganiFoiz: () => qolganF });
   // Chaqirilmasa ham (sinov sahifasi, eski asosiy.js) o'yin tayyor bo'lgach 1,5 soniyada o'zi boshlanadi. &kech=0: umuman boshlanmaydi (o'lchov uchun)
