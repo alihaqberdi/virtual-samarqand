@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.glb binary
+*.bin binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.mp3 binary
+kutubxona/** linguist-vendored
