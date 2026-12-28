@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Samarqand kuylari</title>
+<meta name="description" content="Virtual Samarqand radiosidagi uch kuy: dutor, do'mbira va nay. Notasi bilan.">
+<link rel="icon" href="../ikonka.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; --tun: #0a1226; --tun2: #101b38; --ink: #f4f0e6; --muted: rgba(244, 240, 230, 0.72); --line: rgba(255, 255, 255, 0.16); --gold: #e8c06e; --feruza: #4fd0d6; --qogoz: #f7f1e3; --ui: "Segoe UI", "Ubuntu", "Noto Sans", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--tun); color: var(--ink); font: 17px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+  main { max-width: 1120px; margin: 0 auto; padding: 44px 20px 64px; }
+  h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); line-height: 1.15; }
+  h1 span { color: var(--gold); }
+  .kirish { margin: 10px 0 0; max-width: 60ch; color: var(--muted); }
+  a { color: var(--gold); }
+  .kuy { margin: 36px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .bosh { display: flex; align-items: center; gap: 20px; }
+  h2 { margin: 0; font-size: 28px; line-height: 1.2; }
+  .bosh p { margin: 2px 0 0; color: var(--muted); }
+
+  /* Tugma doiraga o'xshaydi: chetida temir halqalar, kuyning o'z zarbida uradi */
+  .doira { position: relative; flex: none; width: 84px; height: 84px; padding: 0; border: 7px solid #8a5a32; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #fbf3e0, #e6d3ac 78%); color: var(--tun); cursor: pointer; }
+  .doira::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 3px dotted #d8dbe2; pointer-events: none; }
+  .doira:focus-visible, .takt:focus-visible { outline: 3px solid var(--feruza); outline-offset: 4px; }
+  .doira:hover { filter: brightness(1.05); }
+  .doira svg { display: block; width: 30px; height: 30px; margin: auto; }
+  .doira .tox, .chalinyapti .doira .bos { display: none; }
+  .chalinyapti .doira .tox { display: block; }
+  .chalinyapti h2 { color: var(--gold); }
+  @media (prefers-reduced-motion: no-preference) {
+    .chalinyapti .doira { animation: ur var(--zarb) cubic-bezier(0.1, 0.8, 0.3, 1) infinite; }
+    @keyframes ur { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(232, 192, 110, 0.5); } 12% { transform: scale(0.955); } 100% { transform: scale(1); box-shadow: 0 0 0 16px rgba(232, 192, 110, 0); } }
+  }
+
+  .varaq { margin-top: 20px; overflow-x: auto; border-radius: 6px; background: var(--qogoz); }
+  .nota { position: relative; min-width: 860px; }
+  .nota img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+  .takt { position: absolute; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+  .takt:hover { background: rgba(79, 208, 214, 0.16); }
+  .takt.hozir { background: rgba(232, 176, 62, 0.34); }
+  .yordam { margin: 28px 0 0; color: var(--muted); font-size: 15px; }
+  #xato { margin: 18px 0 0; color: #ffb4a0; }
+  #xato:empty { display: none; }
+  kbd { display: inline-block; min-width: 26px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255, 255, 255, 0.1); font: 600 14px/1.5 var(--ui); text-align: center; }
+  @media (max-width: 560px) { main { padding-top: 28px; } .doira { width: 72px; height: 72px; } .bosh { gap: 16px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Virtual Samarqand <span>kuylari</span></h1>
+  <p class="kirish">Shaharni kezganda radioda chalinadigan uch kuy. Notalari yangi yozilgan, cholg'ularning tovushi esa kod bilan hisoblangan: tayyor yozuv ishlatilmagan.</p>
+  <p id="xato" role="alert"></p>
+  <div id="kuylar"></div>
+  <p class="yordam"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> kuyni tanlaydi, bo'sh joy to'xtatadi. Notadagi taktni bossangiz, kuy o'sha joydan chalinadi.</p>
+  <!-- qoshimcha -->
+</main>
+<script>
+// Uch kuyni choksiz aylantiradi va chalinayotgan taktni notada yoritadi.
+// MP3 boshida va oxirida 0,25 s dan o'z davomi bor: BOSH dan boshlab bitta aylanish takrorlanadi, shunda chok eshitilmaydi.
+const BOSH = 0.2;
+const KUYLAR = [
+  { kalit: 'sayr', nom: 'Sayr', izoh: "Dutor, og'ir bas va doira. Shaharni sekin aylanish uchun.", zarb: 90, davom: 32, takt: 12 },
+  { kalit: 'poyga', nom: 'Poyga', izoh: "Do'mbira, tez doira va baraban. Ritmi ot chopishidan olingan.", zarb: 150, davom: 38.4, takt: 24 },
+  { kalit: 'tun', nom: 'Tun', izoh: "Nay boshlaydi, 9-taktdan dutor javob beradi. Tungi yo'l uchun.", zarb: 75, davom: 38.4, takt: 12 },
+];
+const xato = document.getElementById('xato'), bufer = {};
+let ctx = null, hozir = null, navbat = 0;
+
+// Notaning o'lchami: eni 1640, har qatorda 4 takt, qatorlar orasi 150. Birinchi qatorda o'lchov belgisi bor, shuning uchun takt kechroq boshlanadi
+function taktJoyi(i) {
+  const q = Math.floor(i / 4), n = i % 4, chap = q ? 112 : 138, x = q ? [chap, 479, 846, 1213, 1580] : [chap, 498.5, 859, 1219.5, 1580];
+  return { x: x[n], en: x[n + 1] - x[n], y: 82 + q * 150, boy: 112 };
+}
+
+for (const [i, k] of KUYLAR.entries()) {
+  const boy = 584 + (k.takt / 4 - 3) * 150, el = k.el = document.createElement('section');
+  el.className = 'kuy'; el.style.setProperty('--zarb', 60 / k.zarb + 's');
+  el.innerHTML = `<div class="bosh"><button type="button" class="doira" aria-label="${k.nom}: eshitish"><svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path class="bos" d="M9 5v20l16-10z"/><path class="tox" d="M7 5h6v20H7zM17 5h6v20h-6z"/></svg></button><div><h2>${k.nom}</h2><p>${k.izoh}</p></div></div>
+    <div class="varaq"><div class="nota"><img src="${(window.NOTA || {})[k.kalit] || `nota-${k.kalit}.png`}" width="1640" height="${boy}" alt="«${k.nom}» kuyining notasi"></div></div>`;
+  const nota = el.querySelector('.nota');
+  k.taktlar = Array.from({ length: k.takt }, (_, t) => {
+    const j = taktJoyi(t), b = document.createElement('button');
+    b.type = 'button'; b.className = 'takt'; b.tabIndex = -1; b.setAttribute('aria-label', `${t + 1}-taktdan chalish`);
+    b.style.cssText = `left:${j.x / 16.4}%;width:${j.en / 16.4}%;top:${100 * j.y / boy}%;height:${100 * j.boy / boy}%`;
+    b.addEventListener('click', () => chal(i, t)); nota.append(b); return b;
+  });
+  el.querySelector('.doira').addEventListener('click', () => hozir && hozir.i === i ? toxtat() : chal(i));
+  document.getElementById('kuylar').append(el);
+}
+
+function toxtat() {
+  navbat++; if (!hozir) return;
+  const { s, g, k } = hozir; g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); s.stop(ctx.currentTime + 0.3); hozir = null;
+  k.el.classList.remove('chalinyapti'); k.el.querySelector('.doira').setAttribute('aria-label', k.nom + ': eshitish');
+  for (const t of k.taktlar) t.classList.remove('hozir');
+}
+
+async function ol(k) {
+  if (bufer[k.kalit]) return bufer[k.kalit];
+  const tayyor = (window.OVOZ || {})[k.kalit]; let b;
+  if (tayyor) b = Uint8Array.from(atob(tayyor), c => c.charCodeAt(0)).buffer;
+  else { const r = await fetch(k.kalit + '.mp3'); if (!r.ok) throw new Error(r.status); b = await r.arrayBuffer(); }
+  return bufer[k.kalit] = await ctx.decodeAudioData(b);
+}
+
+async function chal(i, takt = 0) {
+  const k = KUYLAR[i]; toxtat(); const men = ++navbat; xato.textContent = '';
+  try {
+    ctx ??= new AudioContext(); ctx.resume();
+    const b = await ol(k); if (men !== navbat) return;
+    const s = ctx.createBufferSource(), g = ctx.createGain(), siljish = takt * k.davom / k.takt;
+    s.buffer = b; s.loop = true; s.loopStart = BOSH; s.loopEnd = BOSH + k.davom; s.connect(g).connect(ctx.destination);
+    g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.03); s.start(0, BOSH + siljish);
+    hozir = { s, g, k, i, dan: ctx.currentTime - siljish, takt: -1 };
+    k.el.classList.add('chalinyapti'); k.el.querySelector('.doira').setAttribute('aria-label', k.nom + ": to'xtatish");
+  } catch (x) {
+    if (men === navbat) xato.textContent = `«${k.nom}» ochilmadi (${x.message}). Sahifani yangilang.`;
+  }
+}
+
+(function yur() {
+  if (hozir) {
+    const { k } = hozir, t = Math.floor(((ctx.currentTime - hozir.dan) % k.davom) / k.davom * k.takt);
+    if (t !== hozir.takt) {
+      if (hozir.takt >= 0) k.taktlar[hozir.takt].classList.remove('hozir');
+      k.taktlar[t].classList.add('hozir'); hozir.takt = t;
+      const v = k.el.querySelector('.varaq'), b = k.taktlar[t];      // tor ekranda nota kuyga ergashib suriladi
+      if (v.scrollWidth > v.clientWidth + 1) v.scrollTo({ left: b.offsetLeft - (v.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+    }
+  }
+  requestAnimationFrame(yur);
+})();
+
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const n = +e.key - 1;
+  if (KUYLAR[n]) hozir && hozir.i === n ? toxtat() : chal(n);
+  else if (e.code === 'Space' && hozir) { e.preventDefault(); toxtat(); }
+});
+</script>
+</body>
+</html>
