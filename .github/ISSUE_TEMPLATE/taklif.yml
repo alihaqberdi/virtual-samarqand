@@ -1,0 +1,23 @@
+name: Taklif · Idea
+description: Yangi imkoniyat, joy, mashina yoki o'zgarish
+labels: ["taklif"]
+body:
+  - type: textarea
+    id: nima
+    attributes:
+      label: Nima taklif qilasiz?
+    validations:
+      required: true
+  - type: textarea
+    id: nega
+    attributes:
+      label: Nega kerak?
+      description: O'ynayotgan odam bundan nima oladi.
+    validations:
+      required: true
+  - type: checkboxes
+    id: ozim
+    attributes:
+      label: Kim qiladi?
+      options:
+        - label: O'zim qilib, pull request yubora olaman

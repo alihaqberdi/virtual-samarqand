@@ -1,0 +1,22 @@
+name: Shahardagi joy · Place
+description: Bino, ko'cha yoki daraxt haqiqiysiga o'xshamaydi yoki xaritada yo'q
+labels: ["joy"]
+body:
+  - type: input
+    id: joy
+    attributes:
+      label: Joyi
+      description: Ko'cha nomi, mo'ljal yoki OpenStreetMap havolasi
+    validations:
+      required: true
+  - type: textarea
+    id: farq
+    attributes:
+      label: Nimasi boshqacha?
+    validations:
+      required: true
+  - type: textarea
+    id: surat
+    attributes:
+      label: Surat
+      description: Faqat o'zingiz olgan surat. Odamlarning yuzi va mashina raqamlari ko'rinmasin.

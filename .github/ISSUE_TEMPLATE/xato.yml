@@ -1,0 +1,27 @@
+name: Xato · Bug
+description: O'yinda nimadir noto'g'ri ishladi yoki ochilmadi
+labels: ["xato"]
+body:
+  - type: textarea
+    id: nima
+    attributes:
+      label: Nima bo'ldi?
+      description: Nima qildingiz va nima ko'rdingiz. Surat yoki qisqa video qo'shsangiz, tezroq topamiz.
+    validations:
+      required: true
+  - type: textarea
+    id: kutilgan
+    attributes:
+      label: Nima bo'lishi kerak edi?
+  - type: input
+    id: brauzer
+    attributes:
+      label: Brauzer va tizim
+      placeholder: Chrome 143, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: tekshiruv
+    attributes:
+      label: Kompyuter tekshiruvi
+      description: O'yin ochilmasa yoki sekin yursa, https://registon.haqdodiy.uz/oyin/?tekshiruv=1 ni oching, «Natijani nusxalash» ni bosing va shu yerga qo'ying. Unda shaxsiy ma'lumot yo'q.
