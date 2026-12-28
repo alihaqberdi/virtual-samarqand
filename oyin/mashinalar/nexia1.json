@@ -1,0 +1,457 @@
+{
+ "nom": "Nexia",
+ "kalit": "nexia1",
+ "avlod": "N100, 1996-2008",
+ "fayl": "nexia1.glb",
+ "quruvchi": "nexia.py",
+ "manba": "manba-nexia.md",
+ "oqlar": "+Z oldinga, +Y tepaga, +X chapga; boshi yerda, old va orqa o'qlarning o'rtasida; metr. Pastdagi hamma [x, y, z] shu o'qlarda",
+ "olcham": {
+  "uzunlik": 4.482,
+  "en": 1.662,
+  "en_kozgu_bilan": 1.908,
+  "balandlik": 1.393,
+  "baza": 2.52,
+  "iz_old": 1.4,
+  "iz_orqa": 1.406,
+  "gildirak_radius": 0.288,
+  "shina_eni": 0.175,
+  "klirens": 0.158,
+  "old_osilma": 0.86,
+  "orqa_osilma": 1.102
+ },
+ "suratdan": [
+  "old_osilma",
+  "orqa_osilma",
+  "yon profil",
+  "oyna, eshik, chiroq, bamper, tutqich, ko'zgu, nom va raqam joylari"
+ ],
+ "taxminiy": [
+  "en_kozgu_bilan",
+  "tomning ko'ndalang egriligi",
+  "bamperlarning balandlik bo'yicha bo'linishi"
+ ],
+ "manbalar_zid": [
+  "balandlik (1393 yoki 1394)",
+  "klirens (158 yoki 160)"
+ ],
+ "sozlama_js": {
+  "uzunlik": 4.482,
+  "en": 1.662,
+  "balandlik": 1.393,
+  "baza": 2.52,
+  "izEni": 1.403,
+  "gildirak": 0.288,
+  "klirens": 0.158
+ },
+ "tom": {
+  "markaz": [
+   0.0,
+   1.393,
+   -0.58
+  ],
+  "eni": 0.84,
+  "uzunligi": 0.9,
+  "balandlik": 1.393,
+  "tekislik_sathi": 1.372,
+  "izoh": "tom sal qavariq: o'rtasi 1,393 m, shu to'rtburchak chetlari 1,372 m atrofida"
+ },
+ "gildiraklar": {
+  "gildirak_old_chap": [
+   0.7,
+   0.288,
+   1.26
+  ],
+  "gildirak_old_ong": [
+   -0.7,
+   0.288,
+   1.26
+  ],
+  "gildirak_orqa_chap": [
+   0.703,
+   0.288,
+   -1.26
+  ],
+  "gildirak_orqa_ong": [
+   -0.703,
+   0.288,
+   -1.26
+  ]
+ },
+ "gildirak_izohi": "boshi gupchak markazida, aylanish o'qi X; chap va o'ng g'ildirak meshi alohida (tashqi tomoni tashqariga qaragan)",
+ "dekallar": {
+  "dekal_belgi_old": {
+   "markaz": [
+    0.0,
+    0.6709,
+    2.0679
+   ],
+   "eni": 0.12,
+   "boyi": 0.056,
+   "qaragan": "oldinga"
+  },
+  "dekal_belgi_orqa": {
+   "markaz": [
+    0.0,
+    0.9921,
+    -2.2431
+   ],
+   "eni": 0.105,
+   "boyi": 0.046,
+   "qaragan": "orqaga"
+  },
+  "dekal_nom_orqa": {
+   "markaz": [
+    0.0,
+    0.8044,
+    -2.2948
+   ],
+   "eni": 0.33,
+   "boyi": 0.062,
+   "qaragan": "orqaga"
+  }
+ },
+ "dekal_izohi": "dekal_nom_*: UV 0..1 li bo'sh tekislik, U tashqaridan qaragan odamning o'ngiga, V tepaga; materiali ostidagi sirtniki. dekal_belgi_*: tayyor shakl, materiali belgi",
+ "raqam": {
+  "matn": "30 N 000 KA",
+  "raqam_old": {
+   "markaz": [
+    0.0,
+    0.466,
+    2.1178
+   ],
+   "eni": 0.52,
+   "boyi": 0.11,
+   "yozuv": "raqam_old_yozuv"
+  },
+  "raqam_orqa": {
+   "markaz": [
+    0.0,
+    0.522,
+    -2.3535
+   ],
+   "eni": 0.52,
+   "boyi": 0.11,
+   "yozuv": "raqam_orqa_yozuv"
+  }
+ },
+ "raqam_izohi": "raqam_* oq tekislik (UV 0..1), ustidagi *_yozuv bolasi: hoshiya va harflar mesh qilib qo'yilgan. O'yin raqamni o'zi chizsa, *_yozuv yashiriladi",
+ "materiallar": [
+  "kuzov_rang",
+  "oyna",
+  "qora",
+  "disk",
+  "chiroq_old",
+  "chiroq_orqa",
+  "chiroq_sariq",
+  "raqam",
+  "belgi",
+  "kulrang",
+  "chiroq_orqaga",
+  "tirqish",
+  "oyna_ich"
+ ],
+ "chiroq_izohi": "chiroq_old faqat faralarda (o'yin fara joyini shu materialdan topadi); chiroq_orqaga: orqadagi oq linza (orqaga yurganda yonadi, o'chiq ko'rinishi raqam materialiniki); tumanga qarshi chiroq raqam materialida",
+ "tuzilishi": {
+  "nexia1": [
+   "kuzov",
+   "gildirak_old_chap",
+   "gildirak_old_ong",
+   "gildirak_orqa_chap",
+   "gildirak_orqa_ong"
+  ],
+  "kuzov": [
+   "dekal_belgi_old",
+   "dekal_belgi_orqa",
+   "dekal_nom_orqa",
+   "kuzov_boyoq",
+   "kuzov_oyna",
+   "kuzov_oyna_ich",
+   "kuzov_qora",
+   "kuzov_tirqish",
+   "raqam_old",
+   "raqam_orqa",
+   "yuz_old",
+   "yuz_orqa"
+  ]
+ },
+ "glb": {
+  "bayt": 245336,
+  "uchburchak": 8420,
+  "chizish_chaqirigi": 32,
+  "materiallar": [
+   "qora",
+   "disk",
+   "belgi",
+   "kulrang",
+   "kuzov_rang",
+   "oyna",
+   "oyna_ich",
+   "tirqish",
+   "raqam",
+   "chiroq_old",
+   "chiroq_sariq",
+   "chiroq_orqa",
+   "chiroq_orqaga"
+  ],
+  "chegaraviy_quti": {
+   "min": [
+    -0.954,
+    0.0,
+    -2.361
+   ],
+   "max": [
+    0.954,
+    1.3948,
+    2.1193
+   ],
+   "olcham": [
+    1.908,
+    1.3948,
+    4.4803
+   ]
+  },
+  "tugunlar": [
+   "dekal_belgi_old",
+   "dekal_belgi_orqa",
+   "dekal_nom_orqa",
+   "gildirak_old_chap",
+   "gildirak_old_ong",
+   "gildirak_orqa_chap",
+   "gildirak_orqa_ong",
+   "kuzov",
+   "kuzov_boyoq",
+   "kuzov_oyna",
+   "kuzov_oyna_ich",
+   "kuzov_qora",
+   "kuzov_tirqish",
+   "nexia1",
+   "raqam_old",
+   "raqam_old_yozuv",
+   "raqam_orqa",
+   "raqam_orqa_yozuv",
+   "yuz_old",
+   "yuz_orqa"
+  ],
+  "qismlar": {
+   "kuzov": {
+    "boshi": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "min": [
+     -0.954,
+     0.17,
+     -2.361
+    ],
+    "max": [
+     0.954,
+     1.3948,
+     2.1193
+    ],
+    "uchburchak": 6388
+   },
+   "gildirak_old_chap": {
+    "boshi": [
+     0.7,
+     0.288,
+     1.26
+    ],
+    "min": [
+     0.6125,
+     0.0,
+     0.972
+    ],
+    "max": [
+     0.7875,
+     0.576,
+     1.548
+    ],
+    "uchburchak": 508
+   },
+   "gildirak_old_ong": {
+    "boshi": [
+     -0.7,
+     0.288,
+     1.26
+    ],
+    "min": [
+     -0.7875,
+     0.0,
+     0.972
+    ],
+    "max": [
+     -0.6125,
+     0.576,
+     1.548
+    ],
+    "uchburchak": 508
+   },
+   "gildirak_orqa_chap": {
+    "boshi": [
+     0.703,
+     0.288,
+     -1.26
+    ],
+    "min": [
+     0.6155,
+     0.0,
+     -1.548
+    ],
+    "max": [
+     0.7905,
+     0.576,
+     -0.972
+    ],
+    "uchburchak": 508
+   },
+   "gildirak_orqa_ong": {
+    "boshi": [
+     -0.703,
+     0.288,
+     -1.26
+    ],
+    "min": [
+     -0.7905,
+     0.0,
+     -1.548
+    ],
+    "max": [
+     -0.6155,
+     0.576,
+     -0.972
+    ],
+    "uchburchak": 508
+   },
+   "dekal_nom_orqa": {
+    "boshi": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "min": [
+     -0.1474,
+     0.773,
+     -2.2979
+    ],
+    "max": [
+     0.1474,
+     0.8359,
+     -2.2916
+    ],
+    "uchburchak": 2
+   },
+   "dekal_belgi_old": {
+    "boshi": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "min": [
+     -0.0568,
+     0.6437,
+     2.0557
+    ],
+    "max": [
+     0.0568,
+     0.6961,
+     2.0696
+    ],
+    "uchburchak": 39
+   },
+   "dekal_belgi_orqa": {
+    "boshi": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "min": [
+     -0.0446,
+     0.9676,
+     -2.2499
+    ],
+    "max": [
+     0.0446,
+     1.0128,
+     -2.2277
+    ],
+    "uchburchak": 39
+   },
+   "raqam_old": {
+    "boshi": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "min": [
+     -0.26,
+     0.411,
+     2.1178
+    ],
+    "max": [
+     0.26,
+     0.521,
+     2.1193
+    ],
+    "uchburchak": 151
+   },
+   "raqam_orqa": {
+    "boshi": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "min": [
+     -0.26,
+     0.467,
+     -2.355
+    ],
+    "max": [
+     0.26,
+     0.577,
+     -2.3535
+    ],
+    "uchburchak": 151
+   },
+   "yuz_old": {
+    "boshi": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "min": [
+     -0.8294,
+     0.215,
+     0.832
+    ],
+    "max": [
+     0.8294,
+     0.7769,
+     2.117
+    ],
+    "uchburchak": 752
+   },
+   "yuz_orqa": {
+    "boshi": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "min": [
+     -0.8379,
+     0.29,
+     -2.361
+    ],
+    "max": [
+     0.8379,
+     0.9508,
+     0.905
+    ],
+    "uchburchak": 1022
+   }
+  },
+  "xato": [],
+  "en_kozgu_bilan": 1.908
+ }
+}
