@@ -85,9 +85,12 @@ Bu ro'yxat modullarning birinchi qatoridan yig'ilgan. Umumiy tuzilish [TUZILISH.
 
 | Fayl | Vazifasi |
 |---|---|
-| [`daraxt.js`](../samarqand/js/kocha/daraxt.js) | Ko'cha: daraxtlar. Shoxi kod bilan o'sadi (tana, shox, novda), tanasining pasti oqlangan. Fasl: qishda yalang'och, yozda har bargi alohida yaproq |
+| [`daraxt-fayl.js`](../samarqand/js/kocha/daraxt-fayl.js) | Shahar daraxtlari tayyor fayldan: daraxtlar.bin |
+| [`daraxt.js`](../samarqand/js/kocha/daraxt.js) | Burchak sinovi: daraxtlar. Shoxi kod bilan o'sadi (tana, shox, novda), tanasining pasti oqlangan. Fasl: qishda yalang'och, yozda har bargi alohida yaproq |
 | [`halqa.js`](../samarqand/js/kocha/halqa.js) | Kulolon poyga halqasining ko'chasi (1,93 km) haqiqiy balandlikda: yo'l, bordyur, yer tasmasi, devor, darvoza, uy, daraxt, o't, simyog'och, turgan mashina |
+| [`joy.js`](../samarqand/js/kocha/joy.js) | Joylar yuklagichi. Har joy o'z papkasida: samarqand/js/joylar/&lt;nom>/ula.js, ro'yxati joylar/royxat.js. «Joylar» |
 | [`mashina-boyoq.js`](../samarqand/js/kocha/mashina-boyoq.js) | Mashina bo'yog'i: to'rt mashinaning yangi ko'cha ko'rinishidagi sirtlari |
+| [`naqsh-rasm.js`](../samarqand/js/kocha/naqsh-rasm.js) | Yo'l naqshi (naqsh.js, yolRasmlari) tayyor rasmdan olinadi: uning ikki shaderi kuchsiz kompyuterda 3 s dan yig'ilib, haydashni to'xtatardi |
 | [`naqsh.js`](../samarqand/js/kocha/naqsh.js) | Ko'cha: sirt naqshlari. Hammasi kod bilan, videokartada bir marta chiziladi (yuklab olingan rasm yo'q) |
 | [`ochil.js`](../samarqand/js/kocha/ochil.js) | Ochilish: sahifa qotmasdan ochilishi uchun ikki narsa |
 | [`osmon.js`](../samarqand/js/kocha/osmon.js) | Ko'cha: osmon va quyosh. Osmon rangi havodagi yorug'lik sochilishidan hisoblanadi (Reley, chang, ozon), bulutlari shovqindan |
@@ -120,6 +123,48 @@ Bu ro'yxat modullarning birinchi qatoridan yig'ilgan. Umumiy tuzilish [TUZILISH.
 | [`shakl-ulugbek.js`](../samarqand/js/registon/shakl-ulugbek.js) | Ulug'bek |
 | [`shakl-yigish.js`](../samarqand/js/registon/shakl-yigish.js) | Registon binolari: shakl yig'uvchi. Hamma yuzalar material nomi bo'yicha bitta to'rga yig'iladi (chizish buyrug'i kam bo'lsin), UV metrda |
 | [`ula.js`](../samarqand/js/registon/ula.js) | Registonning yangi ko'rinishini ko'chaga ulash |
+
+## Yangi joylar: ro'yxat (`samarqand/js/joylar/`)
+
+| Fayl | Vazifasi |
+|---|---|
+| [`royxat.js`](../samarqand/js/joylar/royxat.js) | Yangi joylar ro'yxati: papka nomlari (samarqand/js/joylar/&lt;nom>/ula.js) |
+
+## Go'ri Amir (`samarqand/js/joylar/guramir/`)
+
+| Fayl | Vazifasi |
+|---|---|
+| [`reja.js`](../samarqand/js/joylar/guramir/reja.js) | Go'ri Amir rejasi: bino ramkasida, metr (x o'ngga, z ko'cha tomonga, bosh nuqta kontur markazida) |
+| [`shakl.js`](../samarqand/js/joylar/guramir/shakl.js) | Go'ri Amirning shakli va materiali |
+| [`ula.js`](../samarqand/js/joylar/guramir/ula.js) | Go'ri Amir: maqbara, ikki minora, darvozaxona, hovli, poydevorlar va oldidagi maydon |
+
+## Ruhobod (`samarqand/js/joylar/ruhobod/`)
+
+| Fayl | Vazifasi |
+|---|---|
+| [`asos.js`](../samarqand/js/joylar/ruhobod/asos.js) | Ruhobod va Oqsaroy uchun umumiy asos: shakl yig'uvchi, devor tekisligi, rasm yuklash, material |
+| [`shakl.js`](../samarqand/js/joylar/ruhobod/shakl.js) | Ruhobod maqbarasi, bugungi ko'rinishi (tirgaklari olingan, 2018-2024) |
+| [`ula.js`](../samarqand/js/joylar/ruhobod/ula.js) | Ruhobod maqbarasi: bino, supasi, pastki maydoni |
+
+## Oqsaroy (`samarqand/js/joylar/oqsaroy/`)
+
+| Fayl | Vazifasi |
+|---|---|
+| [`asos.js`](../samarqand/js/joylar/oqsaroy/asos.js) | Ruhobod va Oqsaroy uchun umumiy asos: shakl yig'uvchi, devor tekisligi, rasm yuklash, material |
+| [`shakl.js`](../samarqand/js/joylar/oqsaroy/shakl.js) | Oqsaroy maqbarasi, bugungi ko'rinishi |
+| [`ula.js`](../samarqand/js/joylar/oqsaroy/ula.js) | Oqsaroy maqbarasi: bino, hovlisi, devori va temir panjarasi |
+
+## Universitet bulvari (`samarqand/js/joylar/bulvar/`)
+
+| Fayl | Vazifasi |
+|---|---|
+| [`haykal.js`](../samarqand/js/joylar/bulvar/haykal.js) | O'tirgan Amir Temur haykali: taxt, to'n, yopinchiq, dastasiga ikki qo'li qo'yilgan qilich, toj |
+| [`malumot.js`](../samarqand/js/joylar/bulvar/malumot.js) | OpenStreetMap'dan olingan bulvar ro'yxati (qo'lda o'zgartirilmaydi) |
+| [`material.js`](../samarqand/js/joylar/bulvar/material.js) | Bulvarning materiali: bitta shader hamma qattiq narsaga (to'shama, ariq, granit, bronza, chiroq) |
+| [`quruvchi.js`](../samarqand/js/joylar/bulvar/quruvchi.js) | Shakl yig'uvchi: hamma narsa bitta BufferGeometry ga |
+| [`shakl.js`](../samarqand/js/joylar/bulvar/shakl.js) | Bulvar bo'lagining ko'rinishi: to'shama, bordyur, ariq, panjara, chiroq, skameyka, gulzor, favvora |
+| [`ula.js`](../samarqand/js/joylar/bulvar/ula.js) | Universitet bulvarining bir bo'lagi (bulvar) |
+| [`umumiy.js`](../samarqand/js/joylar/bulvar/umumiy.js) | Universitet bulvari: joylashuv (malumot.js) dan izi va yeri |
 
 ## Yengil ko'rinish (`samarqand/js/sifat3/`)
 

@@ -15,7 +15,8 @@ import sys
 ILDIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MATN = {".js", ".html", ".json", ".md", ".py", ".yml", ".yaml", ".txt", ".svg", ".css"}
 CHEGARA = {".glb": 300, ".webp": 250, ".jpg": 250, ".png": 250, ".mp3": 1000, ".bin": 600, ".json": 700, ".js": 200}      # KB
-KATTA = {"samarqand/js/registon/rasm/timpan-sherdor.webp": 800, "kutubxona/three/build/three.module.js": 1300}      # chegaradan katta bo'lishiga kelishilgan fayllar
+KATTA = {"samarqand/js/registon/rasm/timpan-sherdor.webp": 800, "kutubxona/three/build/three.module.js": 1300,
+         "samarqand/js/joylar/bulvar/rasm/qatlam.webp": 400, "samarqand/js/kocha/rasm-yol-1.webp": 300, "samarqand/js/kocha/rasm-yol-3.png": 1050}      # chegaradan katta bo'lishiga kelishilgan fayllar
 MANZIL = ("https://www.openstreetmap.org/copyright", "http://www.w3.org/", "http://127.0.0.1:8772/")
 TAQIQ = [
     (re.compile(r"\b(Chevrolet|Daewoo|UzAuto|General Motors)\b", re.I), "savdo belgisi"),

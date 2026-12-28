@@ -7,7 +7,9 @@ Samarqand markazining brauzerdagi 3D nusxasi. Registon maydonini va atrofidagi h
 ![Registon maydoni, shom payti](hujjat/rasm/registon.jpg)
 
 - **Registon.** Ulug'bek, Sherdor va Tillakori madrasalari haqiqiy o'lchamda, naqshlari kod bilan chizilgan.
-- **Shahar.** Ko'cha va binolar OpenStreetMap xaritasidan, yer balandligi sun'iy yo'ldosh o'lchovidan. `M` tugmasi butun xaritani ochadi: Go'ri Amir, Bibixonim, Shohi Zinda, Siyob bozori.
+- **Go'ri Amir, Ruhobod va Oqsaroy.** Uch maqbara suratlardan olingan o'lcham bilan qurilgan, tunda yoritiladi.
+- **Universitet bulvari.** Yo'laklar, ariqlar, panjara, favvoralar va Amir Temur haykali.
+- **Shahar.** Ko'cha va binolar OpenStreetMap xaritasidan, yer balandligi va 19 mingdan ortiq daraxtning joyi va bo'yi sun'iy yo'ldosh ma'lumotidan. `M` tugmasi butun xaritani ochadi: Bibixonim, Shohi Zinda, Siyob bozori.
 - **Kunduz, shom va tun.** Tunda madrasalar yoritiladi, uylarning derazalari yonadi.
 - **Mashinalar.** Damas, Matiz va ikki Nexia. Har birining og'irligi, motori va burilishi o'ziniki. Uzatma mexanik.
 - **Poyga.** Kulolon ko'chalarida 1,9 km lik halqa, eng yaxshi aylanangiz yoningizda soya bo'lib yuradi.
@@ -16,6 +18,10 @@ Samarqand markazining brauzerdagi 3D nusxasi. Registon maydonini va atrofidagi h
 | Poyga ko'chasi | Tungi Registon |
 |---|---|
 | ![Poyga ko'chasi](hujjat/rasm/kocha.jpg) | ![Tungi Registon](hujjat/rasm/tun.jpg) |
+
+| Go'ri Amir | Universitet bulvari |
+|---|---|
+| ![Go'ri Amir](hujjat/rasm/guramir.jpg) | ![Universitet bulvari](hujjat/rasm/bulvar.jpg) |
 
 ## Kompyuteringizda ochish
 
@@ -32,7 +38,7 @@ Windows'da `python3` o'rniga `python` yozing. Keyin brauzerda oching:
 - http://localhost:8000/oyin/ shahar
 - http://localhost:8000/oyin/kuylar/ kuylar
 
-Faylni o'zgartirib, sahifani yangilasangiz, natijasi darrov ko'rinadi. Sahifa ochilishda kompyuterni o'zi tekshiradi va kuchsizroq bo'lsa, yengil ko'rinishni tanlaydi. `G` tugmasi bilan almashtirasiz.
+Faylni o'zgartirib, sahifani yangilasangiz, natijasi darrov ko'rinadi. Sahifa ochilishda kompyuterni o'zi tekshiradi va kuchsizroq bo'lsa, yengil ko'rinishni tanlaydi. Boshlanish ekranidagi «Yengil | To'liq» tanlovi yoki `G` tugmasi bilan almashtirasiz. Haqiqiy daraxtlar, uch maqbara va bulvar faqat to'liq ko'rinishda.
 
 ## Boshqaruv
 
@@ -50,9 +56,11 @@ Faylni o'zgartirib, sahifani yangilasangiz, natijasi darrov ko'rinadi. Sahifa oc
 
 ## Hozirgi holati
 
-Tayyor: Registon maydoni, Kulolon poyga halqasi, butun markazning ko'chalari va xaritasi. Go'ri Amir, Bibixonim va boshqa yodgorliklar hozircha soddaroq ko'rinishda.
+Tayyor: Registon maydoni, Go'ri Amir, Ruhobod, Oqsaroy, Universitet bulvari, Kulolon poyga halqasi, butun markazning ko'chalari, daraxtlari va xaritasi. Bibixonim, Shohi Zinda va boshqa yodgorliklar hozircha soddaroq ko'rinishda.
 
-Rejada: haqiqiy daraxtlar va Universitet bulvari, Go'ri Amir, Ruhobod va Oqsaroyni Registondagidek batafsil qilish, telefonda boshqarish, piyoda yurish.
+Ma'lum kamchiliklar: Go'ri Amir oldidagi past devor tunda ortiqcha yorug', Ruhobod atrofidagi maysaning cheti ko'rinadi, yangi joyga birinchi yaqinlashganda rasm yarim soniyagacha to'xtashi mumkin.
+
+Rejada: Bibixonim, Siyob bozori va Shohi Zindani ham shunday batafsil qilish, telefonda boshqarish, piyoda yurish.
 
 ## Hissa qo'shing
 
@@ -62,7 +70,7 @@ Hozir eng kerakli yordam:
 
 - telefonda boshqarish (hozir faqat klaviatura va geympad);
 - Firefox, Safari va kuchsizroq kompyuterlarda sinash;
-- shahar joylari: Bibixonim, Siyob bozori, Shohi Zinda, Universitet bulvari;
+- shahar joylari: Bibixonim, Siyob bozori, Shohi Zinda;
 - sizning mahallangiz: xaritada yo'q yoki haqiqiysiga o'xshamaydigan joylar.
 
 ## Litsenziya

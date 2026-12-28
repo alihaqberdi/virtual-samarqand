@@ -7,7 +7,8 @@ A 3D copy of the centre of Samarkand, Uzbekistan, that runs in the browser. Driv
 ![Registan square at dusk](hujjat/rasm/registon.jpg)
 
 - The three madrasas of the Registan are modelled at real size, their tile patterns are drawn by code.
-- Streets and buildings come from OpenStreetMap, terrain from satellite elevation data. Press `M` for the city map.
+- Gur-e-Amir, Ruhabad and Aksaray mausoleums built to measurements taken from photographs, and the University Boulevard with its paths, canals, fountains and the Amir Temur statue.
+- Streets and buildings come from OpenStreetMap. Terrain and the position and height of more than 19,000 trees come from satellite data. Press `M` for the city map.
 - Day, dusk and night, with the madrasas lit after dark.
 - Four small cars that everyone in Uzbekistan knows. Hand-written physics with a manual gearbox.
 - A 1.9 km street circuit with a ghost of your best lap.
@@ -24,7 +25,7 @@ cd virtual-samarqand
 python3 asboblar/server.py
 ```
 
-Open http://localhost:8000/oyin/, change a file, reload the page. The page checks your computer first and picks a lighter look if it is slow; `G` switches between the two.
+Open http://localhost:8000/oyin/, change a file, reload the page. The page checks your computer first and picks a lighter look if it is slow; the "Yengil | To'liq" (light | full) switch on the start screen or the `G` key changes it. The trees, the three mausoleums and the boulevard are only in the full look.
 
 ## Contribute
 

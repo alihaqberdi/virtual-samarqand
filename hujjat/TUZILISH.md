@@ -14,6 +14,7 @@ Yig'ish bosqichi yo'q: brauzer `oyin/index.html` ni va undagi JavaScript modulla
 | `samarqand/js/relyef/` | haqiqiy balandlik va yo'l yuzasi |
 | `samarqand/js/kocha/` | to'liq ko'rinish: poyga ko'chasi, yorug'lik, soya, tun |
 | `samarqand/js/registon/` | Registon maydoni va uch madrasa |
+| `samarqand/js/joylar/` | boshqa batafsil joylar: Go'ri Amir, Ruhobod, Oqsaroy, Universitet bulvari. Har papkada `ula.js` (yengil: to'siqlari va yer balandligi) va `shakl.js` (yaqinlashganda yuklanadi), ro'yxati `royxat.js` da |
 | `samarqand/js/sifat3/` | yengil ko'rinishdagi yo'l, daraxt va chiroqlar |
 | `kutubxona/three/` | Three.js r160, o'zgartirilmagan. Yangilansa, `oyin/index.html` dagi xarita ham ko'riladi |
 | `asboblar/` | mahalliy server va tekshiruv |
